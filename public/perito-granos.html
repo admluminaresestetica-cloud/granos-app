@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estudio Perito Clasificador de Granos y Oleaginosas</title>
+  <style>
+    :root {
+      --bg-page: #F5F6F2;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #ECEFE7;
+      --border: #DCE1D5;
+      --text-main: #1C241E;
+      --text-muted: #5A665D;
+      --primary: #1F6E43;
+      --primary-hover: #175433;
+      --primary-soft: #E3F2E9;
+      --exam-accent: #1E40AF;
+      --exam-soft: #DBEAFE;
+      --key-bg: #FEF3C7;
+      --key-border: #F59E0B;
+      --key-text: #78350F;
+      --trap-bg: #FEE2E2;
+      --trap-border: #EF4444;
+      --trap-text: #991B1B;
+      --ok-bg: #DCFCE7;
+      --ok-border: #16A34A;
+      --ok-text: #14532D;
+      --err-bg: #FEE2E2;
+      --err-border: #DC2626;
+      --err-text: #7F1D1D;
+      --shadow: 0 4px 16px rgba(28, 36, 30, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    /* Marca de agua suave de fondo */
+    .watermark-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      user-select: none;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 48px;
+      padding: 24px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .watermark-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-main);
+      opacity: 0.045;
+      transform: rotate(-24deg);
+      white-space: nowrap;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .title-group p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+
+    .timer-btn {
+      background: var(--bg-subtle);
+      border: none;
+      color: var(--text-main);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .timer-btn:hover {
+      background: var(--border);
+    }
+
+    /* Mode Switcher (3 pestañas) */
+    .mode-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg-subtle);
+      padding: 6px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 10px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .mode-btn#modeExam.active {
+      color: var(--exam-accent);
+    }
+
+    /* Filters & Search */
+    .controls-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      color: var(--text-main);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .chip.trap-chip.active {
+      background: #B91C1C;
+      border-color: #B91C1C;
+      color: #FFFFFF;
+    }
+
+    .tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+
+    .action-small {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .action-small.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Progress & Stats */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Main Study Card */
+    .study-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-num {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .badge-tema {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-trap {
+      background: var(--trap-bg);
+      color: var(--trap-text);
+      border: 1px solid #FCA5A5;
+    }
+
+    .badge-review {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .badge-allok {
+      background: #E0E7FF;
+      color: #3730A3;
+      border: 1px solid #C7D2FE;
+    }
+
+    .question-text {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    /* Flashcard Answer Area */
+    .answer-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 8px;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .answer-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .answer-text {
+      font-size: 1rem;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .keywords-box {
+      background: var(--key-bg);
+      border-left: 4px solid var(--key-border);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .keywords-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--key-text);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .keywords-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .keyword-pill {
+      background: #FFFFFF;
+      border: 1px solid #FCD34D;
+      color: var(--key-text);
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .reveal-btn {
+      width: 100%;
+      padding: 14px;
+      border: 2px dashed var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.98rem;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .reveal-btn:hover {
+      background: #D3ECDD;
+    }
+
+    /* Options (Quiz & Exam) */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 13px 15px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      border-radius: 11px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--bg-page);
+    }
+
+    .option-letter {
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      min-width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    .option-btn.selected-neutral {
+      background: var(--exam-soft);
+      border-color: var(--exam-accent);
+      color: #1E3A8A;
+      font-weight: 600;
+    }
+
+    .option-btn.selected-neutral .option-letter {
+      background: var(--exam-accent);
+      color: #FFFFFF;
+    }
+
+    .option-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+      font-weight: 600;
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--ok-border);
+      color: #FFFFFF;
+    }
+
+    .option-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--err-border);
+      color: #FFFFFF;
+    }
+
+    /* Exam Navigator Grid */
+    .exam-nav-map {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 16px;
+      padding: 10px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .map-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .map-dot.answered {
+      background: var(--exam-soft);
+      border-color: var(--exam-accent);
+      color: var(--exam-accent);
+    }
+
+    .map-dot.current {
+      outline: 2px solid var(--text-main);
+      outline-offset: 1px;
+    }
+
+    /* Exam Results Report */
+    .report-header {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .score-big {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+      margin: 6px 0;
+    }
+
+    .score-big.fail {
+      color: var(--err-border);
+    }
+
+    .report-stats {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .stat-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    .report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .review-item {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--bg-card);
+    }
+
+    .review-item.is-ok {
+      border-left: 5px solid var(--ok-border);
+    }
+
+    .review-item.is-err {
+      border-left: 5px solid var(--err-border);
+      background: #FFFDFD;
+    }
+
+    .review-q {
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin: 6px 0 8px 0;
+    }
+
+    .review-line {
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+    }
+
+    /* Card Bottom Controls */
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-group, .mark-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 10px 15px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-exam {
+      background: var(--exam-accent);
+      color: #FFFFFF;
+      border-color: var(--exam-accent);
+    }
+
+    .btn-exam:hover:not(:disabled) {
+      background: #1E3A8A;
+    }
+
+    .btn-review {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+      color: #92400E;
+    }
+
+    .btn-known {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    /* Comparative Cheat-Sheet Accordion */
+    .cheatsheet {
+      margin-top: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .cheatsheet summary {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--primary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .cheat-item {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+
+    .cheat-item strong {
+      display: block;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .mode-btn { font-size: 0.82rem; padding: 9px 6px; }
+      .question-text { font-size: 1.05rem; }
+      .card-footer { flex-direction: column; align-items: stretch; }
+      .nav-group, .mark-group { justify-content: space-between; }
+      .btn { flex: 1; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="watermark-layer" aria-hidden="true">
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Perito Clasificador de Granos y Oleaginosas</h1>
+        <p>Banco de 36 preguntas · Nivel examen con distractores finos y opción 'Todas son correctas'</p>
+      </div>
+      <div class="timer-box">
+        <span id="timerDisplay">00:00</span>
+        <button class="timer-btn" id="timerToggle" title="Pausar/Reanudar">Pausar</button>
+        <button class="timer-btn" id="timerReset" title="Reiniciar reloj">00</button>
+      </div>
+    </header>
+
+    <div class="mode-bar">
+      <button class="mode-btn active" id="modeFlashcards">Tarjetas de Memoria</button>
+      <button class="mode-btn" id="modeQuiz">Práctica Múltiple Opción</button>
+      <button class="mode-btn" id="modeExam">Simulacro Examen</button>
+    </div>
+
+    <div class="controls-panel">
+      <div class="filter-chips" id="filterChips">
+        
+        <button class="chip active" data-filter="all">Todas (36)</button>
+        <button class="chip trap-chip" data-filter="trampa">Trampas / NO</button>
+        <button class="chip" data-filter="repasar">A repasar (<span id="reviewCount">0</span>)</button>
+        <button class="chip" data-filter="reologia">Reología y Harinas</button>
+        <button class="chip" data-filter="humedad_muestreo">Humedad y Muestreo</button>
+        <button class="chip" data-filter="aceites_grasas">Aceites y Oleaginosas</button>
+        <button class="chip" data-filter="granos_subproductos">Granos y Subproductos</button>
+
+      </div>
+      <div class="tools-row">
+        <input type="text" id="searchInput" class="search-input" placeholder="Buscar palabra clave (ej. Chopin, sorgo, cenizas, Butt)..." />
+        <button class="action-small" id="shuffleBtn">Rotar Preguntas y Opciones</button>
+        <button class="action-small" id="resetProgressBtn" title="Borrar marcas de repaso y puntaje">Reiniciar marcas</button>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span id="counterText">Pregunta 1 de 36</span>
+      <span id="scoreText">Aciertos en práctica: 0 / 0</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <main id="studyArea"></main>
+
+    
+    <details class="cheatsheet" open>
+      <summary>Cuadro rápido de examen: Butt vs. RMN vs. Brown-Duvel y Trampas frecuentes</summary>
+      <div class="cheat-grid">
+        <div class="cheat-item">
+          <strong>Método Butt (Materia Grasa)</strong>
+          Mide <b>aceite/grasa</b> en oleaginosas por extracción continua con <b>solvente</b>. Es destructivo y lento.
+        </div>
+        <div class="cheat-item">
+          <strong>Método RMN (Materia Grasa)</strong>
+          Mide <b>aceite/grasa</b> con campo magnético y ondas de radio. Es <b>rápido y NO destructivo</b> (sin solventes).
+        </div>
+        <div class="cheat-item">
+          <strong>Método Brown-Duvel (Humedad)</strong>
+          Mide <b>humedad</b> (no grasa) por destilación calentando granos enteros en <b>aceite mineral</b> y leyendo en probeta.
+        </div>
+        <div class="cheat-item">
+          <strong>Reglas inversas (Trampas)</strong>
+          • <b>Falling Number:</b> + brotado = + enzima = <b>MENOR</b> valor.<br>
+          • <b>Cenizas:</b> + salvado = <b>MAYOR</b> contenido de cenizas.<br>
+          • <b>Aceite de maíz:</b> sale del <b>germen</b> (no grano entero).
+        </div>
+      </div>
+    </details>
+
+  </div>
+
+  <!-- BANCO DE PREGUNTAS EN JSON SEPARADO -->
+  <script id="banco-preguntas-json" type="application/json">
+[
+  {
+    "id": 1,
+    "tema": "reologia",
+    "temaLabel": "Reología y Harinas",
+    "trampa": false,
+    "pregunta": "¿Con qué equipo se obtienen los parámetros de elasticidad y tenacidad?",
+    "respuesta": "Se obtienen con el equipo llamado Alveógrafo de Chopin.",
+    "claves": [
+      "Alveógrafo de Chopin",
+      "elasticidad",
+      "tenacidad"
+    ],
+    "opciones": [
+      "Con el Alveógrafo de Chopin.",
+      "Con el Farinógrafo de Brabender.",
+      "Con el equipo Falling Number (Índice de Caída)."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 2,
+    "tema": "reologia",
+    "temaLabel": "Reología y Harinas",
+    "trampa": false,
+    "pregunta": "¿Para qué se utiliza el Alveógrafo de Chopin?",
+    "respuesta": "Permite obtener datos relativos a las propiedades mecánicas de la masa.",
+    "claves": [
+      "Propiedades mecánicas de la masa",
+      "Alveógrafo de Chopin"
+    ],
+    "opciones": [
+      "Permite obtener datos relativos a las propiedades mecánicas de la masa (tenacidad, extensibilidad y fuerza).",
+      "Mide la consistencia y absorción de agua de la masa de harina durante el amasado continuo.",
+      "Determina la actividad de la enzima alfa-amilasa mediante la viscosidad de un gel caliente."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 3,
+    "tema": "humedad_muestreo",
+    "temaLabel": "Humedad y Muestreo",
+    "trampa": false,
+    "pregunta": "¿Cuál es el método de humedad de referencia para las oleaginosas?",
+    "respuesta": "El método de referencia para determinar la humedad en oleaginosas es el método de estufa.",
+    "claves": [
+      "Método de estufa",
+      "referencia",
+      "humedad oleaginosas"
+    ],
+    "opciones": [
+      "El método de estufa.",
+      "El método de destilación Brown-Duvel.",
+      "El método Butt de extracción continua."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 4,
+    "tema": "humedad_muestreo",
+    "temaLabel": "Humedad y Muestreo",
+    "trampa": false,
+    "pregunta": "¿En qué consiste el método de estufa?",
+    "respuesta": "Es un método de análisis para determinar el porcentaje de humedad de una muestra de granos de peso conocido mediante el secado, calculando la humedad a través del peso perdido durante el secado.",
+    "claves": [
+      "Peso conocido",
+      "secado",
+      "peso perdido durante el secado"
+    ],
+    "opciones": [
+      "Secar una muestra de peso conocido y calcular la humedad según el peso perdido durante el secado.",
+      "Calentar granos enteros en aceite mineral y medir el agua condensada en una probeta graduada.",
+      "Someter la muestra a un campo magnético y ondas de radio para medir la respuesta del hidrógeno."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 5,
+    "tema": "granos_subproductos",
+    "temaLabel": "Granos y Subproductos",
+    "trampa": false,
+    "pregunta": "¿Qué es el arroz pulido?",
+    "respuesta": "Es un arroz procesado al que se le removieron las capas de salvado para darle una apariencia blanca y brillante y obtener así el arroz blanco comercial.",
+    "claves": [
+      "Remoción de capas de salvado",
+      "apariencia blanca y brillante",
+      "arroz blanco comercial"
+    ],
+    "opciones": [
+      "Arroz procesado al que se le removieron las capas de salvado para darle apariencia blanca y brillante.",
+      "Arroz descascarado que conserva íntegras sus capas de salvado y germen (arroz cargo o integral).",
+      "Subproducto del procesamiento industrial compuesto por fragmentos menores al cuarto de grano."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 6,
+    "tema": "reologia",
+    "temaLabel": "Reología y Harinas",
+    "trampa": false,
+    "pregunta": "¿Para qué se utiliza el método Kjeldahl?",
+    "respuesta": "Es un método químico utilizado para determinar nitrógeno y calcular a partir de él el valor de la proteína.",
+    "claves": [
+      "Método químico",
+      "determinar nitrógeno",
+      "calcular valor de proteína"
+    ],
+    "opciones": [
+      "Método químico para determinar nitrógeno y calcular a partir de él el valor de la proteína.",
+      "Método físico por combustión seca en horno para determinar nitrógeno proteico.",
+      "Método químico para cuantificar taninos condensados mediante reactivo de Vainillina."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 7,
+    "tema": "reologia",
+    "temaLabel": "Reología y Harinas",
+    "trampa": false,
+    "pregunta": "¿Para qué se utiliza el método Dumas?",
+    "respuesta": "Se usa para la determinación de nitrógeno y el cálculo del valor proteico por medio del calentamiento (combustión).",
+    "claves": [
+      "Determinación de nitrógeno",
+      "valor proteico",
+      "por medio del calentamiento"
+    ],
+    "opciones": [
+      "Para la determinación de nitrógeno y cálculo del valor proteico por medio del calentamiento (combustión).",
+      "Para la determinación de nitrógeno mediante digestión húmeda con ácido sulfúrico (método químico).",
+      "Para determinar el contenido de cenizas minerales por incineración en mufla."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 8,
+    "tema": "reologia",
+    "temaLabel": "Reología y Harinas",
+    "trampa": false,
+    "pregunta": "¿Qué evalúa cada parámetro del test de dureza, tenacidad y sémola?",
+    "respuesta": "Dureza: resistencia del grano a la molienda. Tenacidad: resistencia de la masa al estiramiento. Sémola: cantidad y calidad de sémola obtenida.",
+    "claves": [
+      "Dureza: resistencia a molienda",
+      "Tenacidad: resistencia al estiramiento",
+      "Sémola: cantidad y calidad"
+    ],
+    "opciones": [
+      "Dureza: evalúa la resistencia del grano a la molienda.",
+      "Tenacidad: evalúa la resistencia de la masa al estiramiento.",
+      "Sémola: evalúa la cantidad y calidad de sémola obtenida.",
+      "Todas son correctas."
+    ],
+    "correcta": 3
+  },
+  {
+    "id": 9,
+    "tema": "humedad_muestreo",
+    "temaLabel": "Humedad y Muestreo",
+    "trampa": false,
+    "pregunta": "¿Qué es el PH (Peso Hectolítrico)?",
+    "respuesta": "Es el peso de un volumen de 100 litros de un determinado grano, en condiciones 'tal cual', expresado en kg/hl.",
+    "claves": [
+      "Peso de 100 litros",
+      "condiciones 'tal cual'",
+      "kg/hl"
+    ],
+    "opciones": [
+      "El peso de un volumen de 100 litros de un determinado grano, en condiciones 'tal cual', expresado en kg/hl.",
+      "El peso de 1.000 granos secos libres de materias extrañas, expresado en gramos sobre base seca.",
+      "El peso específico del grano descontando previamente el porcentaje de humedad y cuerpos extraños."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 10,
+    "tema": "humedad_muestreo",
+    "temaLabel": "Humedad y Muestreo",
+    "trampa": false,
+    "pregunta": "¿Para qué se utiliza la balanza Schopper?",
+    "respuesta": "Se utiliza para determinar el Peso Hectolítrico (PH) de los cereales, expresado en kg/hl.",
+    "claves": [
+      "Determinar el PH",
+      "cereales",
+      "kg/hl"
+    ],
+    "opciones": [
+      "Para determinar el Peso Hectolítrico (PH) de los cereales, expresado en kg/hl.",
+      "Para dividir por gravedad una muestra grande en dos submuestras representativas.",
+      "Para pesar con precisión de miligramos la muestra antes y después del secado en estufa."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 11,
+    "tema": "granos_subproductos",
+    "temaLabel": "Granos y Subproductos",
+    "trampa": false,
+    "pregunta": "¿Cuáles son los parámetros comerciales importantes de la cebada?",
+    "respuesta": "Los fundamentales son: calibre sobre zaranda de 2,5 mm, contenido de proteína, humedad y capacidad germinativa.",
+    "claves": [
+      "Calibre (zaranda 2,5 mm)",
+      "proteína",
+      "humedad",
+      "capacidad germinativa"
+    ],
+    "opciones": [
+      "Calibre sobre zaranda de 2,5 mm y capacidad germinativa.",
+      "Contenido de proteína del grano.",
+      "Porcentaje de humedad.",
+      "Todas son correctas."
+    ],
+    "correcta": 3
+  },
+  {
+    "id": 12,
+    "tema": "granos_subproductos",
+    "temaLabel": "Granos y Subproductos",
+    "trampa": false,
+    "pregunta": "¿Qué es el afrechillo?",
+    "respuesta": "Es un subproducto del procesamiento industrial del trigo para la obtención de harina (también llamado salvado de trigo).",
+    "claves": [
+      "Subproducto industrial del trigo",
+      "obtención de harina",
+      "salvado de trigo"
+    ],
+    "opciones": [
+      "Subproducto del procesamiento industrial del trigo para obtener harina (salvado de trigo).",
+      "Producto granular de la molienda del trigo más grueso que la harina destinado a pastas.",
+      "Residuo sólido que queda tras extraer por solvente el aceite de semillas de soja."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 13,
+    "tema": "granos_subproductos",
+    "temaLabel": "Granos y Subproductos",
+    "trampa": false,
+    "pregunta": "El afrechillo, ¿es un producto de procesamiento industrial?",
+    "respuesta": "SÍ, es un subproducto del procesamiento industrial del trigo, utilizado principalmente para la alimentación animal.",
+    "claves": [
+      "SÍ",
+      "procesamiento industrial del trigo",
+      "alimentación animal"
+    ],
+    "opciones": [
+      "Sí, es un subproducto del procesamiento industrial del trigo utilizado principalmente para alimentación animal.",
+      "No, es un grano natural de cosecha primaria sin intervención de molienda industrial.",
+      "Sí, pero proviene exclusivamente del pulido del arroz y se destina a consumo humano directo."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 14,
+    "tema": "granos_subproductos",
+    "temaLabel": "Granos y Subproductos",
+    "trampa": false,
+    "pregunta": "¿Qué es la sémola?",
+    "respuesta": "Es un producto obtenido de la molienda del trigo, más grueso que la harina, utilizado principalmente para la elaboración de pastas.",
+    "claves": [
+      "Molienda de trigo",
+      "más gruesa que la harina",
+      "elaboración de pastas"
+    ],
+    "opciones": [
+      "Producto obtenido de la molienda del trigo, más grueso que la harina, usado principalmente para pastas.",
+      "Cubierta externa del grano de trigo separada durante la molienda (salvado o afrechillo).",
+      "Fracción fina de partículas de arroz menores al cuarto de grano obtenidas en el pulido."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 15,
+    "tema": "aceites_grasas",
+    "temaLabel": "Aceites y Oleaginosas",
+    "trampa": false,
+    "pregunta": "¿Para qué se utiliza el método Butt?",
+    "respuesta": "Se utiliza para determinar el contenido de aceite (materia grasa) de las oleaginosas, especialmente en soja y girasol.",
+    "claves": [
+      "Contenido de aceite / materia grasa",
+      "oleaginosas (soja y girasol)",
+      "extracción con solvente"
+    ],
+    "opciones": [
+      "Para determinar el contenido de aceite (materia grasa) de las oleaginosas, especialmente en soja y girasol.",
+      "Para determinar el porcentaje de humedad de referencia en semillas oleaginosas mediante secado.",
+      "Para determinar de forma no destructiva el contenido de proteína en cereales mediante ondas de radio."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 16,
+    "tema": "aceites_grasas",
+    "temaLabel": "Aceites y Oleaginosas",
+    "trampa": true,
+    "pregunta": "El aceite de maíz, ¿se obtiene de granos enteros?",
+    "respuesta": "NO, el aceite de maíz no se obtiene del grano entero: se extrae del germen del grano.",
+    "claves": [
+      "NO del grano entero",
+      "del germen del grano"
+    ],
+    "opciones": [
+      "No, el aceite de maíz se extrae del germen del grano (separado previamente en la molienda).",
+      "Sí, se obtiene prensando el grano de maíz entero con su pericarpio y endosperma.",
+      "No, se obtiene de la fracción amilácea del endosperma harinoso tras la fermentación."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 17,
+    "tema": "reologia",
+    "temaLabel": "Reología y Harinas",
+    "trampa": false,
+    "pregunta": "¿Qué es el gluten?",
+    "respuesta": "Es una sustancia viscosa y elástica constituida por proteínas del trigo insolubles en agua (gluteninas y gliadinas), que representan entre el 80% y el 85% de las proteínas del grano.",
+    "claves": [
+      "Sustancia viscosa y elástica",
+      "proteínas insolubles en agua",
+      "gluteninas y gliadinas (80%-85%)"
+    ],
+    "opciones": [
+      "Sustancia viscosa y elástica formada por proteínas insolubles del trigo (gluteninas y gliadinas, 80%–85%).",
+      "Sustancia viscosa formada por proteínas solubles en agua (albúminas y globulinas, 80%–85%).",
+      "Polímero de glucosa compuesto por amilosa y amilopectina que otorga elasticidad al amasado."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 18,
+    "tema": "granos_subproductos",
+    "temaLabel": "Granos y Subproductos",
+    "trampa": false,
+    "pregunta": "¿Qué es el sorgo y cuáles son sus características principales?",
+    "respuesta": "Es un género de 20 especies originario de África Oriental, cultivado en América, Europa y Asia para consumo humano, animal, forraje y bebidas alcohólicas. Resiste el calor y la sequía, carece de gluten y posee propiedades astringentes y antidiarreicas.",
+    "claves": [
+      "África Oriental (20 especies)",
+      "resiste calor y sequía",
+      "carece de gluten",
+      "astringente y antidiarreico"
+    ],
+    "opciones": [
+      "Género de 20 especies originario de África Oriental, cultivado para consumo humano, animal y forraje.",
+      "Posee alta resistencia al calor y la sequía, y carece completamente de gluten.",
+      "Tiene propiedades astringentes y antidiarreicas (vinculadas a sus compuestos fenólicos/taninos).",
+      "Todas son correctas."
+    ],
+    "correcta": 3
+  },
+  {
+    "id": 19,
+    "tema": "granos_subproductos",
+    "temaLabel": "Granos y Subproductos",
+    "trampa": false,
+    "pregunta": "¿Qué es el almidón?",
+    "respuesta": "Es un carbohidrato complejo (macromolécula) compuesto por dos polímeros de glucosa: la amilosa y la amilopectina. Es el glúcido de reserva de la mayoría de los vegetales.",
+    "claves": [
+      "Carbohidrato complejo",
+      "amilosa y amilopectina",
+      "glúcido de reserva vegetal"
+    ],
+    "opciones": [
+      "Carbohidrato complejo compuesto por dos polímeros de glucosa (amilosa y amilopectina); glúcido de reserva vegetal.",
+      "Complejo proteico insoluble compuesto por glutenina y gliadina que forma la red viscoelástica del pan.",
+      "Fosfolípido de reserva energética abundante en las semillas de soja y girasol."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 20,
+    "tema": "aceites_grasas",
+    "temaLabel": "Aceites y Oleaginosas",
+    "trampa": false,
+    "pregunta": "¿Qué es la lecitina?",
+    "respuesta": "Es una sustancia grasa (fosfolípido) que se encuentra en las semillas oleaginosas, como la soja y el girasol.",
+    "claves": [
+      "Sustancia grasa (fosfolípido)",
+      "semillas oleaginosas (soja y girasol)"
+    ],
+    "opciones": [
+      "Sustancia grasa (fosfolípido) que se encuentra en semillas oleaginosas como la soja y el girasol.",
+      "Enzima hidrolítica que degrada el almidón en los granos de trigo brotados.",
+      "Compuesto fenólico antinutricional presente en el pericarpio de ciertas variedades de sorgo."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 21,
+    "tema": "aceites_grasas",
+    "temaLabel": "Aceites y Oleaginosas",
+    "trampa": false,
+    "pregunta": "¿Cómo se realiza la extracción de aceite a nivel industrial?",
+    "respuesta": "Por prensado, por solvente o por combinación de ambos. En el prensado se utiliza prensa hidráulica/continua con calentamiento, dejando alrededor de 6% a 7% de aceite residual en la torta/harina antes del solvente.",
+    "claves": [
+      "Prensado, solvente o combinación",
+      "prensado caliente deja 6% - 7% de aceite"
+    ],
+    "opciones": [
+      "Por prensado (hidráulico o continuo con calentamiento), por solvente o por combinación de ambos.",
+      "En el prensado industrial queda alrededor de un 6% a 7% de aceite residual antes de pasar a solvente.",
+      "La extracción mixta combina prensado previo para bajar la materia grasa y luego extracción por solvente.",
+      "Todas son correctas."
+    ],
+    "correcta": 3
+  },
+  {
+    "id": 22,
+    "tema": "reologia",
+    "temaLabel": "Reología y Harinas",
+    "trampa": false,
+    "pregunta": "¿Para qué se utiliza el Farinógrafo de Brabender?",
+    "respuesta": "Mide el comportamiento y la consistencia de la masa de harina y agua durante el amasado.",
+    "claves": [
+      "Comportamiento de la masa",
+      "harina y agua",
+      "durante el amasado"
+    ],
+    "opciones": [
+      "Mide el comportamiento y la consistencia de la masa de harina y agua durante el amasado.",
+      "Mide la resistencia de una lámina de masa al ser inflada con aire hasta su ruptura.",
+      "Determina la resistencia mecánica del grano entero frente a los rodillos de molienda."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 23,
+    "tema": "reologia",
+    "temaLabel": "Reología y Harinas",
+    "trampa": false,
+    "pregunta": "¿Qué determina el método Falling Number (Índice de Caída)?",
+    "respuesta": "Es un método estandarizado que mide la actividad de la enzima alfa-amilasa (a través de la viscosidad de una suspensión gelatinizada de harina y agua) para evaluar la calidad del grano para panificación.",
+    "claves": [
+      "Actividad de la enzima alfa-amilasa",
+      "calidad para panificación",
+      "viscosidad del gel"
+    ],
+    "opciones": [
+      "La actividad de la enzima alfa-amilasa (por viscosidad de harina y agua gelatinizada) para evaluar calidad panadera.",
+      "La proporción de proteínas insolubles (glutenina y gliadina) presentes en una muestra de harina.",
+      "El contenido de cenizas totales de la harina tras su combustión en horno a alta temperatura."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 24,
+    "tema": "granos_subproductos",
+    "temaLabel": "Granos y Subproductos",
+    "trampa": false,
+    "pregunta": "¿Cómo se define el maíz Flint (Maíz Duro)?",
+    "respuesta": "Es un maíz cristalino colorado, de textura dura, con predominio de endosperma córneo a vítreo. Es muy requerido por la industria de molienda seca.",
+    "claves": [
+      "Cristalino colorado",
+      "textura dura",
+      "endosperma córneo a vítreo",
+      "molienda seca"
+    ],
+    "opciones": [
+      "Maíz cristalino colorado, de textura dura, con predominio de endosperma córneo a vítreo (requerido en molienda seca).",
+      "Maíz dentado amarillo, de textura blanda, con predominio de endosperma harinoso (requerido en molienda húmeda).",
+      "Maíz blanco de pericarpio grueso destinado exclusivamente al consumo directo en fresco o forraje."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 25,
+    "tema": "granos_subproductos",
+    "temaLabel": "Granos y Subproductos",
+    "trampa": false,
+    "pregunta": "¿Cómo se determinan cuantitativamente los taninos condensados del sorgo?",
+    "respuesta": "Se determinan mediante el método de Vainillina (Vainillina-HCl) o el método de Folin-Denis.",
+    "claves": [
+      "Método de Vainillina (Vainillina-HCl)",
+      "método Folin-Denis"
+    ],
+    "opciones": [
+      "Mediante el método de Vainillina (Vainillina-HCl) o el método de Folin-Denis.",
+      "Mediante la prueba de blanqueo con hipoclorito de sodio e hidróxido de potasio.",
+      "Mediante el método de Kjeldahl o el método de combustión de Dumas."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 26,
+    "tema": "reologia",
+    "temaLabel": "Reología y Harinas",
+    "trampa": false,
+    "pregunta": "En trigo, ¿el gluten se forma por las proteínas insolubles?",
+    "respuesta": "SÍ, se forma por la unión e interacción (en presencia de agua y trabajo mecánico) de las proteínas insolubles glutenina y gliadina.",
+    "claves": [
+      "SÍ",
+      "proteínas insolubles",
+      "glutenina y gliadina"
+    ],
+    "opciones": [
+      "Sí, se forma por la interacción de las proteínas insolubles glutenina y gliadina en presencia de agua y amasado.",
+      "No, se forma por la hidratación de las proteínas solubles (albúminas y globulinas) durante el reposo.",
+      "Sí, se forma por la unión de la amilosa y la amilopectina insolubles durante el horneado."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 27,
+    "tema": "reologia",
+    "temaLabel": "Reología y Harinas",
+    "trampa": true,
+    "pregunta": "El resultado de Falling Number, ¿es MAYOR cuanto mayor es el porcentaje de granos brotados?",
+    "respuesta": "NO. Es inverso: a mayor porcentaje de granos brotados, hay mayor actividad enzimática (alfa-amilasa) y, por lo tanto, MENOR Falling Number.",
+    "claves": [
+      "NO (relación inversa)",
+      "mayor actividad enzimática = MENOR Falling Number"
+    ],
+    "opciones": [
+      "No: a mayor porcentaje de granos brotados hay mayor actividad enzimática y MENOR valor de Falling Number.",
+      "Sí: a mayor porcentaje de granos brotados aumenta la viscosidad del gel y el émbolo tarda más en caer.",
+      "No: el brotado aumenta la actividad de la alfa-amilasa pero mantiene constante el tiempo de caída."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 28,
+    "tema": "reologia",
+    "temaLabel": "Reología y Harinas",
+    "trampa": true,
+    "pregunta": "El contenido de cenizas en la harina, ¿es MAYOR cuanto MENOS salvado pasa a la harina de molienda?",
+    "respuesta": "NO. Es al revés: los minerales se concentran en las capas externas (salvado), por lo que a MAYOR presencia de salvado en la harina, MAYOR es el contenido de cenizas.",
+    "claves": [
+      "NO",
+      "a MAYOR salvado = MAYOR contenido de cenizas"
+    ],
+    "opciones": [
+      "No: los minerales se concentran en el salvado, por lo que a mayor salvado en la harina, mayor es el contenido de cenizas.",
+      "Sí: cuanto menor es la proporción de salvado en la harina, mayor es la concentración de cenizas minerales.",
+      "No: el contenido de cenizas es idéntico en el endosperma central y en las capas externas del salvado."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 29,
+    "tema": "granos_subproductos",
+    "temaLabel": "Granos y Subproductos",
+    "trampa": true,
+    "pregunta": "En sorgo, ¿la determinación analítica de taninos condensados se hace por el método de Hipoclorito de sodio?",
+    "respuesta": "NO (la cuantificación analítica se hace por Vainillina-HCl o Folin-Denis). Sin embargo, existe una prueba rápida llamada 'blanqueo con cloro' (hipoclorito de sodio + hidróxido de potasio) que permite identificar visualmente granos con taninos condensados.",
+    "claves": [
+      "NO para cuantificar (Vainillina/Folin-Denis)",
+      "Blanqueo con cloro (Hipoclorito + KOH) identifica granos con taninos"
+    ],
+    "opciones": [
+      "No para cuantificar (se usa Vainillina-HCl o Folin-Denis); el hipoclorito + KOH es el 'blanqueo' visual para identificarlos.",
+      "Sí, el hipoclorito de sodio es el método cuantitativo oficial que reemplaza a Vainillina-HCl y Folin-Denis.",
+      "No, el hipoclorito de sodio se utiliza exclusivamente para determinar el porcentaje de germinación en cebada."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 30,
+    "tema": "aceites_grasas",
+    "temaLabel": "Aceites y Oleaginosas",
+    "trampa": true,
+    "pregunta": "¿Cómo funciona el método Butt?",
+    "respuesta": "Determina el porcentaje de materia grasa en oleaginosas por extracción continua con solvente. La muestra molida y seca va en un cartucho; el solvente se evapora, condensa y gotea atravesando la muestra, disolviendo el aceite hacia un balón. Luego se evapora el solvente y se pesa el aceite extraído.",
+    "claves": [
+      "Materia grasa",
+      "extracción continua con solvente",
+      "destructivo / lento",
+      "se pesa el aceite"
+    ],
+    "opciones": [
+      "Determina materia grasa mediante extracción continua con solvente sobre muestra molida y seca, pesando el aceite extraído.",
+      "Es un método destructivo y lento comparado con técnicas rápidas como la Resonancia Magnética Nuclear (RMN).",
+      "El solvente se evapora, condensa y gotea atravesando el cartucho con muestra para disolver el aceite hacia un balón.",
+      "Todas son correctas."
+    ],
+    "correcta": 3
+  },
+  {
+    "id": 31,
+    "tema": "aceites_grasas",
+    "temaLabel": "Aceites y Oleaginosas",
+    "trampa": true,
+    "pregunta": "¿Cómo funciona el método RMN (Resonancia Magnética Nuclear)?",
+    "respuesta": "Es un método rápido y no destructivo (sin solventes) para determinar el porcentaje de materia grasa en granos oleaginosos. Somete la muestra a un campo magnético y ondas de radio, midiendo la respuesta de los núcleos de hidrógeno sin destruir los granos.",
+    "claves": [
+      "Materia grasa",
+      "rápido y NO destructivo",
+      "campo magnético y ondas de radio"
+    ],
+    "opciones": [
+      "Método rápido y no destructivo (sin solventes) que aplica campo magnético y ondas de radio sobre núcleos de hidrógeno.",
+      "Método rápido y no destructivo que mide la evaporación de agua por calentamiento con ondas de radio.",
+      "Método químico que requiere moler la muestra y disolver el aceite en un balón con solvente orgánico."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 32,
+    "tema": "humedad_muestreo",
+    "temaLabel": "Humedad y Muestreo",
+    "trampa": true,
+    "pregunta": "¿Cómo funciona el método Brown-Duvel?",
+    "respuesta": "Determina el porcentaje de humedad por destilación. Se calientan granos enteros pesados junto con aceite mineral (líquido destilante); el agua del grano se evapora, pasa por un refrigerante donde condensa y cae a una probeta graduada para leer directamente su volumen.",
+    "claves": [
+      "Mide HUMEDAD (no grasa)",
+      "destilación con aceite mineral",
+      "condensa en probeta graduada"
+    ],
+    "opciones": [
+      "Mide humedad por destilación: calienta granos enteros en aceite mineral, condensa el vapor y mide el agua en probeta.",
+      "Mide materia grasa en oleaginosas: calienta granos enteros en aceite mineral y pesa el residuo graso en probeta.",
+      "Mide humedad por secado directo en estufa de aire forzado calculando la diferencia de peso antes y después."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 33,
+    "tema": "humedad_muestreo",
+    "temaLabel": "Humedad y Muestreo",
+    "trampa": false,
+    "pregunta": "¿Qué es el divisor Boerner?",
+    "respuesta": "Es un equipo (divisor cónico de funcionamiento por gravedad, sin partes móviles) utilizado para homogeneizar y dividir o reducir muestras de granos en dos submuestras iguales y representativas.",
+    "claves": [
+      "Divisor cónico por gravedad",
+      "sin partes móviles",
+      "divide en dos submuestras iguales y representativas"
+    ],
+    "opciones": [
+      "Divisor cónico que funciona por gravedad (sin partes móviles) para homogeneizar y dividir muestras en dos representativas.",
+      "Divisor mecánico motorizado que tritura y mezcla la muestra primaria antes de analizar humedad en estufa.",
+      "Instrumento cilíndrico ranurado que se introduce en camiones o vagones para extraer la muestra original."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 34,
+    "tema": "humedad_muestreo",
+    "temaLabel": "Humedad y Muestreo",
+    "trampa": false,
+    "pregunta": "¿Qué es el calador?",
+    "respuesta": "Es un instrumento utilizado para extraer muestras representativas de granos —tanto en bolsas como a granel en camiones, vagones o silos— para realizar su análisis y clasificación comercial.",
+    "claves": [
+      "Extraer muestras representativas",
+      "bolsas o a granel (camiones, vagones, silos)"
+    ],
+    "opciones": [
+      "Instrumento utilizado para extraer muestras representativas de granos en bolsas o a granel (camiones, vagones, silos).",
+      "Equipo de laboratorio que divide por gravedad una muestra grande en dos submuestras iguales.",
+      "Zaranda metálica calibrada de 2,5 mm utilizada para determinar el calibre comercial de la cebada."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 35,
+    "tema": "granos_subproductos",
+    "temaLabel": "Granos y Subproductos",
+    "trampa": false,
+    "pregunta": "¿Qué es el arrocín?",
+    "respuesta": "Es un subproducto derivado del procesamiento industrial (pulido) del arroz, formado por partículas muy pequeñas y fragmentos del grano menores al cuarto de grano.",
+    "claves": [
+      "Subproducto del pulido del arroz",
+      "fragmentos menores al cuarto de grano"
+    ],
+    "opciones": [
+      "Subproducto del procesamiento industrial (pulido) del arroz, formado por partículas y fragmentos menores al cuarto de grano.",
+      "Arroz integral descascarado al que aún no se le han removido las capas externas de salvado.",
+      "Subproducto de la molienda del trigo constituido por las capas externas del grano (salvado fino)."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 36,
+    "tema": "humedad_muestreo",
+    "temaLabel": "Humedad y Muestreo",
+    "trampa": true,
+    "pregunta": "El método Brown-Duvel, ¿se basa en la eliminación del agua de los granos por medio del calentamiento del material?",
+    "respuesta": "SÍ. Se cubren los granos enteros con un aceite mineral (líquido destilante) y se calienta para evaporar el agua contenida en el grano, la cual luego condensa y se mide en una probeta graduada.",
+    "claves": [
+      "SÍ",
+      "evaporación por calentamiento con aceite mineral",
+      "medición en probeta graduada"
+    ],
+    "opciones": [
+      "Sí: calienta los granos enteros cubiertos con aceite mineral para evaporar su agua, condensarla y medirla en probeta.",
+      "No: elimina el agua por prensado mecánico en frío sin aplicar calentamiento al material.",
+      "Sí: calienta la muestra molida en estufa abierta y calcula el agua evaporada por diferencia de peso."
+    ],
+    "correcta": 0
+  }
+]
+  </script>
+
+  <script>
+    const RAW_DATA = JSON.parse(document.getElementById("banco-preguntas-json").textContent);
+
+    let state = {
+      mode: "flashcards", // "flashcards" | "quiz" | "exam"
+      filter: "all",
+      search: "",
+      shuffled: false,
+      currentIndex: 0,
+      revealed: false,
+      selectedOption: null,
+      quizCorrect: 0,
+      quizAnswered: 0,
+      examAnswers: {},
+      examSubmitted: false,
+      examOnlyErrors: false,
+      examStartSeconds: 0,
+      examDurationSeconds: 0,
+      reviewIds: JSON.parse(localStorage.getItem("perito_review_ids") || "[]"),
+      knownIds: JSON.parse(localStorage.getItem("perito_known_ids") || "[]"),
+      orderMap: RAW_DATA.map((_, idx) => idx),
+      shuffledOptionsCache: {}
+    };
+
+    let seconds = 0;
+    let timerRunning = true;
+    setInterval(() => {
+      if (!timerRunning) return;
+      seconds++;
+      const mins = String(Math.floor(seconds / 60)).padStart(2, "0");
+      const secs = String(seconds % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${mins}:${secs}`;
+    }, 1000);
+
+    function formatDuration(totalSecs) {
+      const m = String(Math.floor(totalSecs / 60)).padStart(2, "0");
+      const s = String(totalSecs % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    document.getElementById("timerToggle").addEventListener("click", (e) => {
+      timerRunning = !timerRunning;
+      e.target.textContent = timerRunning ? "Pausar" : "Reanudar";
+    });
+
+    document.getElementById("timerReset").addEventListener("click", () => {
+      seconds = 0;
+      document.getElementById("timerDisplay").textContent = "00:00";
+    });
+
+    function saveMarks() {
+      localStorage.setItem("perito_review_ids", JSON.stringify(state.reviewIds));
+      localStorage.setItem("perito_known_ids", JSON.stringify(state.knownIds));
+      document.getElementById("reviewCount").textContent = state.reviewIds.length;
+    }
+
+    function getFilteredList() {
+      const ordered = state.orderMap.map(i => RAW_DATA[i]);
+      const validThemes = [
+        "reologia",
+        "humedad_muestreo",
+        "aceites_grasas",
+        "granos_subproductos"
+      ];
+      return ordered.filter(item => {
+        if (state.filter === "trampa" && !item.trampa) return false;
+        if (state.filter === "repasar" && !state.reviewIds.includes(item.id)) return false;
+        if (validThemes.includes(state.filter) && item.tema !== state.filter) return false;
+        if (state.search.trim() !== "") {
+          const q = state.search.toLowerCase();
+          const haystack = [
+            item.pregunta,
+            item.respuesta,
+            item.temaLabel,
+            ...item.claves
+          ].join(" ").toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // Mezcla las opciones aleatoriamente; si existe "Todas son correctas.", la mantiene al final (D)
+    function getShuffledOptions(item) {
+      if (state.shuffledOptionsCache[item.id]) {
+        return state.shuffledOptionsCache[item.id];
+      }
+      const indexed = item.opciones.map((text, idx) => ({
+        text,
+        isCorrect: idx === item.correcta,
+        isAllCorrectOption: text.trim().toLowerCase() === "todas son correctas."
+      }));
+
+      const allCorrectItem = indexed.find(o => o.isAllCorrectOption);
+      const regularItems = indexed.filter(o => !o.isAllCorrectOption);
+
+      for (let i = regularItems.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [regularItems[i], regularItems[j]] = [regularItems[j], regularItems[i]];
+      }
+
+      const finalOpts = allCorrectItem ? [...regularItems, allCorrectItem] : regularItems;
+      state.shuffledOptionsCache[item.id] = finalOpts;
+      return finalOpts;
+    }
+
+    function shuffleQuestionsOrder() {
+      const arr = RAW_DATA.map((_, idx) => idx);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      state.orderMap = arr;
+      state.shuffledOptionsCache = {};
+    }
+
+    function resetExam() {
+      state.examAnswers = {};
+      state.examSubmitted = false;
+      state.examOnlyErrors = false;
+      state.examStartSeconds = seconds;
+      state.examDurationSeconds = 0;
+      state.currentIndex = 0;
+      state.shuffledOptionsCache = {};
+    }
+
+    function render() {
+      saveMarks();
+      const list = getFilteredList();
+      const studyArea = document.getElementById("studyArea");
+      const counterText = document.getElementById("counterText");
+      const scoreText = document.getElementById("scoreText");
+      const progressFill = document.getElementById("progressFill");
+      const letters = ["A", "B", "C", "D"];
+
+      if (list.length === 0) {
+        counterText.textContent = "0 preguntas encontradas";
+        progressFill.style.width = "0%";
+        studyArea.innerHTML = `
+          <div class="study-card empty-state">
+            <p><strong>No hay preguntas que coincidan con este filtro.</strong></p>
+            <p style="margin-top:6px; font-size:0.9rem;">Probá limpiar el buscador o volver a "Todas".</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.currentIndex >= list.length) state.currentIndex = 0;
+      if (state.currentIndex < 0) state.currentIndex = list.length - 1;
+
+      if (state.mode === "exam") {
+        const answeredCount = list.filter(q => state.examAnswers[q.id] !== undefined).length;
+        scoreText.textContent = `Respondidas en simulacro: ${answeredCount} / ${list.length}`;
+
+        if (state.examSubmitted) {
+          counterText.textContent = `Boletín final · ${list.length} preguntas evaluadas`;
+          progressFill.style.width = "100%";
+
+          let correctCount = 0;
+          let wrongItems = [];
+          const details = list.map((item, idx) => {
+            const opts = getShuffledOptions(item);
+            const chosenIdx = state.examAnswers[item.id];
+            const chosenOpt = chosenIdx !== undefined ? opts[chosenIdx] : null;
+            const correctOpt = opts.find(o => o.isCorrect);
+            const isOk = chosenOpt ? chosenOpt.isCorrect : false;
+            if (isOk) correctCount++;
+            else wrongItems.push(item);
+            return { item, idx, chosenOpt, correctOpt, isOk };
+          });
+
+          const pct = Math.round((correctCount / list.length) * 100);
+          const passed = pct >= 70;
+          const shownDetails = state.examOnlyErrors ? details.filter(d => !d.isOk) : details;
+
+          studyArea.innerHTML = `
+            <div class="study-card">
+              <div class="report-header">
+                <div style="font-size:0.85rem; font-weight:700; text-transform:uppercase; color:var(--text-muted);">
+                  Resultado del Simulacro de Examen
+                </div>
+                <div class="score-big ${passed ? '' : 'fail'}">${correctCount} / ${list.length} (${pct}%)</div>
+                <div style="font-size:0.95rem; font-weight:600; color:${passed ? 'var(--ok-text)' : 'var(--err-text)'};">
+                  ${passed ? '¡Buen nivel! Superaste el 70% de aciertos.' : 'Conviene reforzar los temas marcados abajo.'}
+                </div>
+                <div class="report-stats">
+                  <span class="stat-pill" style="color:var(--ok-text);">✓ Correctas: ${correctCount}</span>
+                  <span class="stat-pill" style="color:var(--err-text);">✕ Incorrectas / Sin responder: ${list.length - correctCount}</span>
+                  <span class="stat-pill">⏱ Tiempo: ${formatDuration(state.examDurationSeconds)}</span>
+                </div>
+                <div class="report-actions">
+                  <button class="btn btn-exam" id="retryExamBtn">Nuevo simulacro (rotar todo)</button>
+                  <button class="btn" id="toggleErrorsBtn">
+                    ${state.examOnlyErrors ? 'Ver todas (' + list.length + ')' : 'Ver solo incorrectas (' + wrongItems.length + ')'}
+                  </button>
+                  ${wrongItems.length > 0 ? `<button class="btn btn-review" id="sendErrorsToReviewBtn">Enviar ${wrongItems.length} falladas a "A repasar"</button>` : ''}
+                </div>
+              </div>
+
+              <div class="review-list">
+                ${shownDetails.map(d => `
+                  <div class="review-item ${d.isOk ? 'is-ok' : 'is-err'}">
+                    <div class="badges">
+                      <span class="badge badge-num">#${d.item.id}</span>
+                      <span class="badge badge-tema">${d.item.temaLabel}</span>
+                      ${d.item.trampa ? '<span class="badge badge-trap">Clave / Trampa</span>' : ''}
+                      ${d.item.opciones.length === 4 ? '<span class="badge badge-allok">4 Opciones</span>' : ''}
+                      <span class="badge" style="background:${d.isOk ? 'var(--ok-bg)' : 'var(--err-bg)'}; color:${d.isOk ? 'var(--ok-text)' : 'var(--err-text)'};">
+                        ${d.isOk ? '✓ Bien contestada' : '✕ Incorrecta'}
+                      </span>
+                    </div>
+                    <div class="review-q">${d.item.pregunta}</div>
+                    <div class="review-line">
+                      <strong>Tu respuesta:</strong>
+                      <span style="color:${d.isOk ? 'var(--ok-text)' : 'var(--err-text)'};">
+                        ${d.chosenOpt ? d.chosenOpt.text : '<em>Sin responder</em>'}
+                      </span>
+                    </div>
+                    ${!d.isOk ? `<div class="review-line"><strong>Respuesta correcta:</strong> <span style="color:var(--ok-text);">${d.correctOpt.text}</span></div>` : ''}
+                    <div class="review-line" style="color:var(--text-muted); margin-top:4px;">${d.item.respuesta}</div>
+                    <div class="keywords-list" style="margin-top:8px;">
+                      ${d.item.claves.map(k => `<span class="keyword-pill">${k}</span>`).join("")}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+
+          document.getElementById("retryExamBtn").addEventListener("click", () => {
+            shuffleQuestionsOrder();
+            state.shuffled = true;
+            document.getElementById("shuffleBtn").classList.add("active");
+            resetExam();
+            render();
+          });
+
+          document.getElementById("toggleErrorsBtn").addEventListener("click", () => {
+            state.examOnlyErrors = !state.examOnlyErrors;
+            render();
+          });
+
+          const sendErrBtn = document.getElementById("sendErrorsToReviewBtn");
+          if (sendErrBtn) {
+            sendErrBtn.addEventListener("click", () => {
+              wrongItems.forEach(w => {
+                if (!state.reviewIds.includes(w.id)) state.reviewIds.push(w.id);
+                state.knownIds = state.knownIds.filter(id => id !== w.id);
+              });
+              saveMarks();
+              sendErrBtn.textContent = "✓ Guardadas en 'A repasar'";
+              sendErrBtn.disabled = true;
+            });
+          }
+          return;
+        }
+
+        const item = list[state.currentIndex];
+        const opts = getShuffledOptions(item);
+        const chosenIdx = state.examAnswers[item.id];
+
+        counterText.textContent = `Simulacro · Pregunta ${state.currentIndex + 1} de ${list.length} (ID #${item.id})`;
+        progressFill.style.width = `${(answeredCount / list.length) * 100}%`;
+
+        studyArea.innerHTML = `
+          <div class="study-card">
+            <div>
+              <div class="exam-nav-map" title="Navegador rápido de preguntas">
+                ${list.map((q, idx) => {
+                  const isAns = state.examAnswers[q.id] !== undefined;
+                  const isCurr = idx === state.currentIndex;
+                  return `<button class="map-dot ${isAns ? 'answered' : ''} ${isCurr ? 'current' : ''}" data-jump-idx="${idx}">${idx + 1}</button>`;
+                }).join("")}
+              </div>
+
+              <div class="badges">
+                <span class="badge badge-num">#${item.id}</span>
+                <span class="badge badge-tema">${item.temaLabel}</span>
+                ${item.trampa ? '<span class="badge badge-trap">Clave / Trampa</span>' : ''}
+                ${opts.length === 4 ? '<span class="badge badge-allok">4 Opciones</span>' : ''}
+              </div>
+
+              <div class="question-text" style="margin-top:14px;">${item.pregunta}</div>
+
+              <div class="options-list">
+                ${opts.map((opt, idx) => {
+                  const isSelected = chosenIdx === idx;
+                  return `
+                    <button class="option-btn ${isSelected ? 'selected-neutral' : ''}" data-exam-opt="${idx}">
+                      <span class="option-letter">${letters[idx]}</span>
+                      <span>${opt.text}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <div class="nav-group">
+                <button class="btn" id="prevBtn" ${list.length <= 1 ? "disabled" : ""}>← Anterior</button>
+                <button class="btn btn-primary" id="nextBtn" ${list.length <= 1 ? "disabled" : ""}>Siguiente →</button>
+              </div>
+              <div class="mark-group">
+                <button class="btn btn-exam" id="finishExamBtn">
+                  Finalizar y corregir (${answeredCount}/${list.length})
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.querySelectorAll(".map-dot").forEach(dot => {
+          dot.addEventListener("click", () => {
+            state.currentIndex = Number(dot.dataset.jumpIdx);
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-exam-opt]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.examAnswers[item.id] = Number(btn.dataset.examOpt);
+            render();
+          });
+        });
+
+        document.getElementById("prevBtn").addEventListener("click", () => goStep(-1));
+        document.getElementById("nextBtn").addEventListener("click", () => goStep(1));
+        document.getElementById("finishExamBtn").addEventListener("click", () => {
+          state.examSubmitted = true;
+          state.examDurationSeconds = Math.max(1, seconds - state.examStartSeconds);
+          render();
+        });
+        return;
+      }
+
+      scoreText.textContent = `Aciertos en práctica: ${state.quizCorrect} / ${state.quizAnswered}`;
+
+      const item = list[state.currentIndex];
+      const opts = getShuffledOptions(item);
+      const isReview = state.reviewIds.includes(item.id);
+      const isKnown = state.knownIds.includes(item.id);
+
+      counterText.textContent = `Pregunta ${state.currentIndex + 1} de ${list.length} (ID #${item.id})`;
+      progressFill.style.width = `${((state.currentIndex + 1) / list.length) * 100}%`;
+
+      const badgesHtml = `
+        <div class="badges">
+          <span class="badge badge-num">#${item.id}</span>
+          <span class="badge badge-tema">${item.temaLabel}</span>
+          ${item.trampa ? '<span class="badge badge-trap">Clave / Trampa</span>' : ''}
+          ${opts.length === 4 ? '<span class="badge badge-allok">4 Opciones</span>' : ''}
+          ${isReview ? '<span class="badge badge-review">A repasar</span>' : ''}
+        </div>
+      `;
+
+      const keywordsHtml = `
+        <div class="keywords-box">
+          <div class="keywords-title">Palabras y datos clave para fijar</div>
+          <div class="keywords-list">
+            ${item.claves.map(k => `<span class="keyword-pill">${k}</span>`).join("")}
+          </div>
+        </div>
+      `;
+
+      let bodyHtml = "";
+
+      if (state.mode === "flashcards") {
+        bodyHtml = `
+          <div>
+            ${badgesHtml}
+            <div class="question-text" style="margin-top:14px;">${item.pregunta}</div>
+            ${
+              state.revealed
+                ? `<div class="answer-box">
+                    <div class="answer-label">Respuesta correcta</div>
+                    <div class="answer-text">${item.respuesta}</div>
+                    ${keywordsHtml}
+                  </div>`
+                : `<button class="reveal-btn" id="revealBtn">Mostrar respuesta y palabras clave (Espacio)</button>`
+            }
+          </div>
+        `;
+      } else {
+        const answered = state.selectedOption !== null;
+
+        bodyHtml = `
+          <div>
+            ${badgesHtml}
+            <div class="question-text" style="margin-top:14px;">${item.pregunta}</div>
+            <div class="options-list">
+              ${opts.map((opt, idx) => {
+                let cls = "option-btn";
+                if (answered) {
+                  if (opt.isCorrect) cls += " correct";
+                  else if (state.selectedOption === idx) cls += " wrong";
+                }
+                return `
+                  <button class="${cls}" data-opt-idx="${idx}" ${answered ? "disabled" : ""}>
+                    <span class="option-letter">${letters[idx]}</span>
+                    <span>${opt.text}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            ${
+              answered
+                ? `<div class="answer-box">
+                    <div class="answer-label">Explicación completa</div>
+                    <div class="answer-text">${item.respuesta}</div>
+                    ${keywordsHtml}
+                  </div>`
+                : ""
+            }
+          </div>
+        `;
+      }
+
+      studyArea.innerHTML = `
+        <div class="study-card">
+          ${bodyHtml}
+          <div class="card-footer">
+            <div class="nav-group">
+              <button class="btn" id="prevBtn" ${list.length <= 1 ? "disabled" : ""}>← Anterior</button>
+              <button class="btn btn-primary" id="nextBtn" ${list.length <= 1 ? "disabled" : ""}>Siguiente →</button>
+            </div>
+            <div class="mark-group">
+              <button class="btn ${isReview ? 'btn-review' : ''}" id="markReviewBtn">
+                ${isReview ? "★ En repaso" : "☆ Marcar a repasar"}
+              </button>
+              <button class="btn ${isKnown ? 'btn-known' : ''}" id="markKnownBtn">
+                ${isKnown ? "✓ Sabida" : "Marcar sabida"}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const revealBtn = document.getElementById("revealBtn");
+      if (revealBtn) {
+        revealBtn.addEventListener("click", () => {
+          state.revealed = true;
+          render();
+        });
+      }
+
+      document.querySelectorAll("[data-opt-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.optIdx);
+          const currentOpts = getShuffledOptions(item);
+          state.selectedOption = idx;
+          state.quizAnswered++;
+          if (currentOpts[idx].isCorrect) {
+            state.quizCorrect++;
+          } else {
+            if (!state.reviewIds.includes(item.id)) {
+              state.reviewIds.push(item.id);
+            }
+          }
+          render();
+        });
+      });
+
+      document.getElementById("prevBtn").addEventListener("click", () => goStep(-1));
+      document.getElementById("nextBtn").addEventListener("click", () => goStep(1));
+
+      document.getElementById("markReviewBtn").addEventListener("click", () => {
+        if (state.reviewIds.includes(item.id)) {
+          state.reviewIds = state.reviewIds.filter(id => id !== item.id);
+        } else {
+          state.reviewIds.push(item.id);
+          state.knownIds = state.knownIds.filter(id => id !== item.id);
+        }
+        render();
+      });
+
+      document.getElementById("markKnownBtn").addEventListener("click", () => {
+        if (state.knownIds.includes(item.id)) {
+          state.knownIds = state.knownIds.filter(id => id !== item.id);
+        } else {
+          state.knownIds.push(item.id);
+          state.reviewIds = state.reviewIds.filter(id => id !== item.id);
+        }
+        render();
+      });
+    }
+
+    function goStep(delta) {
+      state.currentIndex += delta;
+      state.revealed = false;
+      state.selectedOption = null;
+      // Al avanzar o retroceder en práctica/tarjetas, re-mezclar las opciones de la nueva tarjeta
+      const list = getFilteredList();
+      if (list.length > 0) {
+        const nextIdx = (state.currentIndex + list.length) % list.length;
+        delete state.shuffledOptionsCache[list[nextIdx].id];
+      }
+      render();
+    }
+
+    function setActiveModeButton(activeId) {
+      ["modeFlashcards", "modeQuiz", "modeExam"].forEach(id => {
+        document.getElementById(id).classList.toggle("active", id === activeId);
+      });
+    }
+
+    document.getElementById("modeFlashcards").addEventListener("click", () => {
+      state.mode = "flashcards";
+      state.revealed = false;
+      setActiveModeButton("modeFlashcards");
+      render();
+    });
+
+    document.getElementById("modeQuiz").addEventListener("click", () => {
+      state.mode = "quiz";
+      state.selectedOption = null;
+      state.shuffledOptionsCache = {};
+      setActiveModeButton("modeQuiz");
+      render();
+    });
+
+    document.getElementById("modeExam").addEventListener("click", () => {
+      state.mode = "exam";
+      if (Object.keys(state.examAnswers).length === 0 && !state.examSubmitted) {
+        state.examStartSeconds = seconds;
+        state.shuffledOptionsCache = {};
+      }
+      setActiveModeButton("modeExam");
+      render();
+    });
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        state.filter = chip.dataset.filter;
+        state.currentIndex = 0;
+        state.revealed = false;
+        state.selectedOption = null;
+        state.shuffledOptionsCache = {};
+        if (state.mode === "exam") {
+          resetExam();
+        }
+        render();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      state.currentIndex = 0;
+      state.revealed = false;
+      state.selectedOption = null;
+      render();
+    });
+
+    // Botón mejorado: permite volver a rotar preguntas y opciones cada vez que se presiona
+    document.getElementById("shuffleBtn").addEventListener("click", (e) => {
+      state.shuffled = true;
+      e.target.classList.add("active");
+      shuffleQuestionsOrder();
+      state.currentIndex = 0;
+      state.revealed = false;
+      state.selectedOption = null;
+      if (state.mode === "exam") {
+        resetExam();
+      }
+      render();
+    });
+
+    document.getElementById("resetProgressBtn").addEventListener("click", () => {
+      state.reviewIds = [];
+      state.knownIds = [];
+      state.quizCorrect = 0;
+      state.quizAnswered = 0;
+      state.shuffled = false;
+      document.getElementById("shuffleBtn").classList.remove("active");
+      state.orderMap = RAW_DATA.map((_, idx) => idx);
+      state.shuffledOptionsCache = {};
+      if (state.mode === "exam") {
+        resetExam();
+      }
+      render();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement.tagName === "INPUT") return;
+      if (state.mode === "exam" && state.examSubmitted) return;
+      if (e.key === "ArrowRight") goStep(1);
+      if (e.key === "ArrowLeft") goStep(-1);
+      if (e.key === " " && state.mode === "flashcards" && !state.revealed) {
+        e.preventDefault();
+        state.revealed = true;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

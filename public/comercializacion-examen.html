@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estudio Comercialización y Legislación de Granos - Perito Clasificador</title>
+  <style>
+    :root {
+      --bg-page: #F5F6F2;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #ECEFE7;
+      --border: #DCE1D5;
+      --text-main: #1C241E;
+      --text-muted: #5A665D;
+      --primary: #1F6E43;
+      --primary-hover: #175433;
+      --primary-soft: #E3F2E9;
+      --exam-accent: #1E40AF;
+      --exam-soft: #DBEAFE;
+      --key-bg: #FEF3C7;
+      --key-border: #F59E0B;
+      --key-text: #78350F;
+      --trap-bg: #FEE2E2;
+      --trap-border: #EF4444;
+      --trap-text: #991B1B;
+      --ok-bg: #DCFCE7;
+      --ok-border: #16A34A;
+      --ok-text: #14532D;
+      --err-bg: #FEE2E2;
+      --err-border: #DC2626;
+      --err-text: #7F1D1D;
+      --shadow: 0 4px 16px rgba(28, 36, 30, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    /* Marca de agua suave de fondo */
+    .watermark-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      user-select: none;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 48px;
+      padding: 24px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .watermark-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-main);
+      opacity: 0.045;
+      transform: rotate(-24deg);
+      white-space: nowrap;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .title-group p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+
+    .timer-btn {
+      background: var(--bg-subtle);
+      border: none;
+      color: var(--text-main);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .timer-btn:hover {
+      background: var(--border);
+    }
+
+    /* Mode Switcher (3 pestañas) */
+    .mode-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg-subtle);
+      padding: 6px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 10px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .mode-btn#modeExam.active {
+      color: var(--exam-accent);
+    }
+
+    /* Filters & Search */
+    .controls-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      color: var(--text-main);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .chip.trap-chip.active {
+      background: #B91C1C;
+      border-color: #B91C1C;
+      color: #FFFFFF;
+    }
+
+    .tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+
+    .action-small {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .action-small.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Progress & Stats */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Main Study Card */
+    .study-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-num {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .badge-tema {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-trap {
+      background: var(--trap-bg);
+      color: var(--trap-text);
+      border: 1px solid #FCA5A5;
+    }
+
+    .badge-review {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .badge-allok {
+      background: #E0E7FF;
+      color: #3730A3;
+      border: 1px solid #C7D2FE;
+    }
+
+    .question-text {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    /* Flashcard Answer Area */
+    .answer-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 8px;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .answer-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .answer-text {
+      font-size: 1rem;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .keywords-box {
+      background: var(--key-bg);
+      border-left: 4px solid var(--key-border);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .keywords-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--key-text);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .keywords-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .keyword-pill {
+      background: #FFFFFF;
+      border: 1px solid #FCD34D;
+      color: var(--key-text);
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .reveal-btn {
+      width: 100%;
+      padding: 14px;
+      border: 2px dashed var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.98rem;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .reveal-btn:hover {
+      background: #D3ECDD;
+    }
+
+    /* Options (Quiz & Exam) */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 13px 15px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      border-radius: 11px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--bg-page);
+    }
+
+    .option-letter {
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      min-width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    .option-btn.selected-neutral {
+      background: var(--exam-soft);
+      border-color: var(--exam-accent);
+      color: #1E3A8A;
+      font-weight: 600;
+    }
+
+    .option-btn.selected-neutral .option-letter {
+      background: var(--exam-accent);
+      color: #FFFFFF;
+    }
+
+    .option-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+      font-weight: 600;
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--ok-border);
+      color: #FFFFFF;
+    }
+
+    .option-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--err-border);
+      color: #FFFFFF;
+    }
+
+    /* Exam Navigator Grid */
+    .exam-nav-map {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 16px;
+      padding: 10px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .map-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .map-dot.answered {
+      background: var(--exam-soft);
+      border-color: var(--exam-accent);
+      color: var(--exam-accent);
+    }
+
+    .map-dot.current {
+      outline: 2px solid var(--text-main);
+      outline-offset: 1px;
+    }
+
+    /* Exam Results Report */
+    .report-header {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .score-big {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+      margin: 6px 0;
+    }
+
+    .score-big.fail {
+      color: var(--err-border);
+    }
+
+    .report-stats {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .stat-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    .report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .review-item {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--bg-card);
+    }
+
+    .review-item.is-ok {
+      border-left: 5px solid var(--ok-border);
+    }
+
+    .review-item.is-err {
+      border-left: 5px solid var(--err-border);
+      background: #FFFDFD;
+    }
+
+    .review-q {
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin: 6px 0 8px 0;
+    }
+
+    .review-line {
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+    }
+
+    /* Card Bottom Controls */
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-group, .mark-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 10px 15px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-exam {
+      background: var(--exam-accent);
+      color: #FFFFFF;
+      border-color: var(--exam-accent);
+    }
+
+    .btn-exam:hover:not(:disabled) {
+      background: #1E3A8A;
+    }
+
+    .btn-review {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+      color: #92400E;
+    }
+
+    .btn-known {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    /* Comparative Cheat-Sheet Accordion */
+    .cheatsheet {
+      margin-top: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .cheatsheet summary {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--primary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .cheat-item {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+
+    .cheat-item strong {
+      display: block;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .mode-btn { font-size: 0.82rem; padding: 9px 6px; }
+      .question-text { font-size: 1.05rem; }
+      .card-footer { flex-direction: column; align-items: stretch; }
+      .nav-group, .mark-group { justify-content: space-between; }
+      .btn { flex: 1; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="watermark-layer" aria-hidden="true">
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+    <span class="watermark-text">Creado por Bruno M</span>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Comercialización y Legislación de Granos</h1>
+        <p>Banco de 40 preguntas · Nivel examen con distractores finos y opción 'Todas son correctas'</p>
+      </div>
+      <div class="timer-box">
+        <span id="timerDisplay">00:00</span>
+        <button class="timer-btn" id="timerToggle" title="Pausar/Reanudar">Pausar</button>
+        <button class="timer-btn" id="timerReset" title="Reiniciar reloj">00</button>
+      </div>
+    </header>
+
+    <div class="mode-bar">
+      <button class="mode-btn active" id="modeFlashcards">Tarjetas de Memoria</button>
+      <button class="mode-btn" id="modeQuiz">Práctica Múltiple Opción</button>
+      <button class="mode-btn" id="modeExam">Simulacro Examen</button>
+    </div>
+
+    <div class="controls-panel">
+      <div class="filter-chips" id="filterChips">
+        
+        <button class="chip active" data-filter="all">Todas (40)</button>
+        <button class="chip trap-chip" data-filter="trampa">Claves / Trampas</button>
+        <button class="chip" data-filter="repasar">A repasar (<span id="reviewCount">0</span>)</button>
+        <button class="chip" data-filter="historia_instituciones">Historia e Instituciones</button>
+        <button class="chip" data-filter="canales_operadores">Canales y Operadores</button>
+        <button class="chip" data-filter="documentacion_operaciones">Operaciones y Documentos</button>
+        <button class="chip" data-filter="mercados_contratos">Mercados y Contratos</button>
+        <button class="chip" data-filter="calidad_arbitraje">Calidad, Arbitraje y Precios</button>
+
+      </div>
+      <div class="tools-row">
+        <input type="text" id="searchInput" class="search-input" placeholder="Buscar palabra clave (ej. LPG, RUCA, Warrant, FOB, 1854, Cámara)..." />
+        <button class="action-small" id="shuffleBtn">Rotar Preguntas y Opciones</button>
+        <button class="action-small" id="resetProgressBtn" title="Borrar marcas de repaso y puntaje">Reiniciar marcas</button>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span id="counterText">Pregunta 1 de 40</span>
+      <span id="scoreText">Aciertos en práctica: 0 / 0</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <main id="studyArea"></main>
+
+    
+    <details class="cheatsheet" open>
+      <summary>Esquema rápido de examen: Etapas, Documentos ARCA, Bolsas y Precios</summary>
+      <div class="cheat-grid">
+        <div class="cheat-item">
+          <strong>4 Períodos Históricos</strong>
+          • <b>Colonial – 1850:</b> Subsistencia.<br>
+          • <b>1854 – 1930/32:</b> Libre (Mercado 11 de Set.).<br>
+          • <b>1930/32 – 1991:</b> Estatal (JRG, IAPI, JNG).<br>
+          • <b>1991 – Hoy:</b> Libre regulado (1993 privatiza elevadores).
+        </div>
+        <div class="cheat-item">
+          <strong>Documentos ARCA (Ex AFIP)</strong>
+          • <b>Cert. Depósito / Retiro / Transferencia:</b> SIN venta.<br>
+          • <b>LPG:</b> Compra directa al productor.<br>
+          • <b>LSG:</b> Compra entre operadores (sin productor).
+        </div>
+        <div class="cheat-item">
+          <strong>6 Bolsas y 6 Cámaras Arbitrales</strong>
+          Buenos Aires, Rosario, Santa Fe, Paraná (Entre Ríos), Córdoba y Bahía Blanca.
+        </div>
+        <div class="cheat-item">
+          <strong>Precios Exportación (FAS / FOB / CIF)</strong>
+          • <b>FAS:</b> Al costado del buque.<br>
+          • <b>FOB:</b> Cargado a bordo en origen.<br>
+          • <b>CIF:</b> Costo + Seguro + Flete a destino.<br>
+          • <b>FAS Teórico:</b> FOB − Retenciones − Fobbing.
+        </div>
+      </div>
+    </details>
+
+  </div>
+
+  <!-- BANCO DE PREGUNTAS EN JSON SEPARADO -->
+  <script id="banco-preguntas-json" type="application/json">
+[
+  {
+    "id": 1,
+    "tema": "historia_instituciones",
+    "temaLabel": "Historia e Instituciones",
+    "trampa": false,
+    "pregunta": "¿En qué período se desarrolló la agricultura de subsistencia, hasta qué año duró y qué hechos la caracterizaron?",
+    "respuesta": "Se desarrolló durante el período colonial y etapa criolla temprana (desde la conquista hasta ~1850). Caracterizada por producción escasa en parcelas cercanas a ciudades solo para consumo interno (sin exportación), semillas europeas (trigo, cebada) con herramientas rudimentarias y transporte lento/costoso en carretas tiradas por bueyes.",
+    "claves": [
+      "Colonial / criolla temprana (hasta ~1850)",
+      "solo consumo interno",
+      "herramientas rudimentarias",
+      "carretas tiradas por bueyes"
+    ],
+    "opciones": [
+      "Período colonial hasta ~1850; producción escasa solo para consumo interno, herramientas rudimentarias y carretas con bueyes.",
+      "Período colonial hasta ~1850; producción excedentaria destinada mayormente a exportación portuaria en carretas y barracas.",
+      "Período 1854–1930; producción en pequeñas parcelas cercanas a las ciudades utilizando herramientas rudimentarias y sin ferrocarriles."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 2,
+    "tema": "historia_instituciones",
+    "temaLabel": "Historia e Instituciones",
+    "trampa": false,
+    "pregunta": "¿Qué evento y año marcan el inicio del comercio libre de granos y qué hechos importantes ocurrieron en ese período?",
+    "respuesta": "Comienza en 1854 con la fundación de la 'Sala de Comercio del Mercado 11 de Setiembre' (luego Bolsa de Cereales de Buenos Aires) y dura hasta 1930/1932. Hechos: expansión de ferrocarriles privados, colonias de inmigrantes europeos, puertos (Bs. As. y Rosario), barracas y elevadores, y nacimiento de Bolsas y Cámaras Arbitrales.",
+    "claves": [
+      "1854: Sala de Comercio Mercado 11 de Setiembre",
+      "hasta 1930/1932",
+      "ferrocarriles y colonias",
+      "puertos, barracas y elevadores"
+    ],
+    "opciones": [
+      "Expansión de ferrocarriles privados y colonias de inmigrantes europeos en el interior.",
+      "Desarrollo de puertos (Buenos Aires y Rosario), barracas y posteriormente elevadores a granel.",
+      "Fundación en 1854 de la Sala de Comercio del Mercado 11 de Setiembre y surgimiento de Bolsas y Cámaras Arbitrales.",
+      "Todas son correctas."
+    ],
+    "correcta": 3
+  },
+  {
+    "id": 3,
+    "tema": "historia_instituciones",
+    "temaLabel": "Historia e Instituciones",
+    "trampa": false,
+    "pregunta": "¿Cuándo y por qué el Estado interviene en el comercio de granos y qué organismos oficiales creó?",
+    "respuesta": "De 1930/32 a 1991, a raíz de la crisis económica mundial, haciéndose cargo de la comercialización y exportación. Organismos: 1933 Junta Reguladora de Granos; 1946 IAPI; 1963 reorganización en Junta Nacional de Granos (disuelta en 1991).",
+    "claves": [
+      "1930/32 a 1991 (crisis mundial)",
+      "1933 Junta Reguladora",
+      "1946 IAPI",
+      "1963 Junta Nacional de Granos"
+    ],
+    "opciones": [
+      "1930/32–1991 por la crisis mundial; creó la Junta Reguladora (1933), el IAPI (1946) y la Junta Nacional de Granos (1963).",
+      "1930/32–1991 por la crisis mundial; creó el IAPI (1933), la Junta Nacional de Granos (1946) y la Junta Reguladora (1963).",
+      "1933–1993 por la Segunda Guerra Mundial; creó la Junta Nacional de Granos (1933) y el RUCA (1946)."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 4,
+    "tema": "historia_instituciones",
+    "temaLabel": "Historia e Instituciones",
+    "trampa": false,
+    "pregunta": "¿Cuándo comienza el período libre actual y qué hecho clave sucedió en 1993?",
+    "respuesta": "Comienza en 1991 (decreto de desregulación) hasta la actualidad. En 1993 se hace efectiva la disolución de la Junta Nacional de Granos, entregando por concesión o venta al sector privado sus elevadores de campaña y terminales portuarias, conservando el Estado el control y fiscalización.",
+    "claves": [
+      "1991 a la actualidad",
+      "1993: disolución efectiva de la JNG",
+      "concesión/venta de elevadores a privados",
+      "Estado conserva fiscalización"
+    ],
+    "opciones": [
+      "Desde 1991 hasta hoy; en 1993 se disuelve efectivamente la JNG y se concesionan/venden elevadores y puertos a privados.",
+      "Desde 1991 hasta hoy; en 1993 el Estado absorbió los elevadores privados para crear la Junta Reguladora de Granos.",
+      "Desde 1993 hasta hoy; en ese año se dictó el decreto de desregulación pero el Estado mantuvo la operación de todos los puertos."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 5,
+    "tema": "canales_operadores",
+    "temaLabel": "Canales y Operadores",
+    "trampa": false,
+    "pregunta": "¿Qué son los canales de comercialización de granos y cuál es su secuencia básica?",
+    "respuesta": "Son las etapas por las que pasa el grano desde el productor hasta su destino final (industria o exportación), con cambio de dueño o prestación de servicio comercial: Productor ➔ Acopiador / Cooperativa (y/o Corredor) ➔ Industria / Exportación.",
+    "claves": [
+      "Etapas de transferencia del grano",
+      "Productor -> Acopiador/Cooperativa (Corredor) -> Industria/Exportación"
+    ],
+    "opciones": [
+      "Etapas de transferencia desde el productor al destino final: Productor ➔ Acopiador/Cooperativa (y/o Corredor) ➔ Industria/Exportación.",
+      "Etapas de transferencia desde el acopiador al campo: Acopiador ➔ Exportador ➔ Productor ➔ Industria.",
+      "Circuito exclusivo de traslado físico donde siempre hay cambio de propiedad cuando interviene un corredor."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 6,
+    "tema": "canales_operadores",
+    "temaLabel": "Canales y Operadores",
+    "trampa": false,
+    "pregunta": "¿Cómo se definen los operadores en las tres etapas del canal de comercialización?",
+    "respuesta": "1) Primaria (Productor): produce el grano (propietario, arrendatario, pool de siembra, fondos + contratistas). 2) Secundaria (Acopiador / Cooperativa): reciben, acondicionan, almacenan y comercializan (acopiador = empresa privada; cooperativa = sociedad de productores). 3) Final: Exportador (vende al exterior) e Industrial (transforma en harina, aceite, etc.).",
+    "claves": [
+      "Productor (produce)",
+      "Acopiador (privado) / Cooperativa (asociados)",
+      "Exportador (exterior) / Industrial (transforma)"
+    ],
+    "opciones": [
+      "Etapa Primaria: Productor (propietario, arrendatario, pool de siembra o fondos de inversión).",
+      "Etapa Secundaria: Acopiador (empresa privada) y Cooperativa (sociedad de productores asociados).",
+      "Etapa Final: Exportador (vende al exterior) e Industrial (transforma el grano en elaborados).",
+      "Todas son correctas."
+    ],
+    "correcta": 3
+  },
+  {
+    "id": 7,
+    "tema": "canales_operadores",
+    "temaLabel": "Canales y Operadores",
+    "trampa": false,
+    "pregunta": "¿Qué es el RUCA y qué función cumple?",
+    "respuesta": "Es el Registro Único de Operadores de la Cadena Agroalimentaria (nacional, dependiente de Secretaría de Agricultura / Min. Economía). Inscribe, habilita y fiscaliza a quienes intervienen en el comercio e industrialización de granos; sin habilitación en RUCA no se puede operar ni emitir cartas de porte o liquidaciones.",
+    "claves": [
+      "Registro Único de Operadores de la Cadena Agroalimentaria",
+      "inscribir, habilitar y fiscalizar",
+      "obligatorio para operar y emitir documentos"
+    ],
+    "opciones": [
+      "Registro Único de Operadores de la Cadena Agroalimentaria; inscribe, habilita y fiscaliza a los operadores granarios.",
+      "Registro Único de Control Aduanero; fija los precios de pizarra diarios y arbitra conflictos de calidad en puertos.",
+      "Registro opcional de productores propietarios; solo se exige cuando el grano se destina a consumo interno."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 8,
+    "tema": "documentacion_operaciones",
+    "temaLabel": "Operaciones y Documentos",
+    "trampa": false,
+    "pregunta": "¿Cómo se definen las operaciones primarias?",
+    "respuesta": "Son el inicio de la comercialización de granos: depósitos, transferencias y ventas realizadas directamente entre un productor (que entrega) y acopiadores, cooperativas, exportadores o industriales (que reciben), documentadas mediante la Liquidación Primaria de Granos (LPG).",
+    "claves": [
+      "Inicio de comercialización",
+      "entre Productor y comprador/depositario",
+      "Liquidación Primaria de Granos (LPG)"
+    ],
+    "opciones": [
+      "Depósitos, transferencias y ventas realizadas directamente entre un productor y un acopiador, cooperativa, exportador o industria.",
+      "Compraventas realizadas entre un acopiador y un exportador mediante corredor, documentadas con LPG.",
+      "Únicamente las ventas al contado donde el productor entrega el grano directo en un buque de exportación."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 9,
+    "tema": "documentacion_operaciones",
+    "temaLabel": "Operaciones y Documentos",
+    "trampa": false,
+    "pregunta": "¿Quién provee los formularios obligatorios para operaciones primarias y cuáles son?",
+    "respuesta": "Los provee ARCA (ex AFIP): 1) Certificación Primaria de Depósito de Granos, 2) Certificación Primaria de Retiro de Granos, 3) Certificación Primaria de Transferencia de Granos, y al concretar la venta se emite la Liquidación Primaria de Granos (LPG).",
+    "claves": [
+      "ARCA (ex AFIP)",
+      "Certificación de Depósito, Retiro y Transferencia",
+      "Liquidación Primaria de Granos (LPG) en venta"
+    ],
+    "opciones": [
+      "Certificación Primaria de Depósito de Granos y Certificación Primaria de Retiro de Granos (provistas por ARCA).",
+      "Certificación Primaria de Transferencia de Granos para cambios de titularidad sin movimiento físico.",
+      "Liquidación Primaria de Granos (LPG) emitida en ARCA al concretarse la venta del productor.",
+      "Todas son correctas."
+    ],
+    "correcta": 3
+  },
+  {
+    "id": 10,
+    "tema": "documentacion_operaciones",
+    "temaLabel": "Operaciones y Documentos",
+    "trampa": false,
+    "pregunta": "¿Qué función cumple la Certificación Primaria de Depósito de Granos?",
+    "respuesta": "Acredita y deja constancia oficial de que el productor entregó granos en depósito (sin venderlos). Se emite al ingresar la mercadería detallando depositante, depositario, grano, tonelaje, mermas, acondicionamiento, tarifas y análisis de calidad/condición.",
+    "claves": [
+      "Constancia de entrega en depósito (sin venta)",
+      "detalla tonelaje, mermas, tarifas y calidad"
+    ],
+    "opciones": [
+      "Acredita oficialmente que el productor entregó granos en depósito (sin venderlos), detallando tonelaje, mermas y calidad.",
+      "Acredita la compraventa definitiva entre productor y acopiador, fijando el precio final y las retenciones.",
+      "Respalda el cambio de titularidad hacia un tercero sin que exista ingreso físico previo de mercadería."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 11,
+    "tema": "documentacion_operaciones",
+    "temaLabel": "Operaciones y Documentos",
+    "trampa": false,
+    "pregunta": "¿Para qué se utiliza la Certificación Primaria de Retiro de Granos?",
+    "respuesta": "Respalda el retiro físico de granos depositados en la planta de un operador (para consumo propio del productor o para entregarlos a otro depositario). Debe ir acompañada por una Carta de Porte.",
+    "claves": [
+      "Respalda retiro físico de granos depositados",
+      "consumo propio u otro depositario",
+      "acompañada por Carta de Porte"
+    ],
+    "opciones": [
+      "Respalda el retiro físico de granos depositados (para consumo propio u otro depositario), acompañada de Carta de Porte.",
+      "Respalda el retiro físico de granos depositados sin necesidad de emitir Carta de Porte por ser mercadería propia.",
+      "Respalda la cesión de granos a otro depositante dentro de la misma planta sin traslado físico."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 12,
+    "tema": "documentacion_operaciones",
+    "temaLabel": "Operaciones y Documentos",
+    "trampa": true,
+    "pregunta": "¿Para qué se utiliza la Certificación Primaria de Transferencia de Granos?",
+    "respuesta": "Respalda la transferencia (cambio de titularidad) de granos depositados en la planta de un operador hacia otro depositante o tercero, SIN traslado físico de la mercadería.",
+    "claves": [
+      "Cambio de titularidad",
+      "granos depositados",
+      "SIN traslado físico"
+    ],
+    "opciones": [
+      "Respalda el cambio de titularidad de granos depositados hacia otro depositante, SIN traslado físico de la mercadería.",
+      "Respalda el traslado físico de granos en camiones desde la planta de acopio hacia un puerto con Carta de Porte.",
+      "Documenta la liquidación monetaria cuando el depositario compra los granos que tenía en custodia."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 13,
+    "tema": "documentacion_operaciones",
+    "temaLabel": "Operaciones y Documentos",
+    "trampa": true,
+    "pregunta": "¿Qué diferencia hay entre LPG, Certificación de Granos y LSG?",
+    "respuesta": "LPG (Liquidación Primaria): compra directa del operador al productor. Certificación: respalda depósito, retiro o transferencia SIN que haya venta. LSG (Liquidación Secundaria): compraventa entre operadores donde NINGUNO es el productor (ej. acopiador a exportador).",
+    "claves": [
+      "LPG: compra al productor",
+      "Certificación: depósito/retiro/transferencia SIN venta",
+      "LSG: compraventa entre operadores (ninguno es productor)"
+    ],
+    "opciones": [
+      "LPG: compra al productor; Certificación: movimiento/depósito sin venta; LSG: compraventa entre operadores (sin productor).",
+      "LPG: compraventa entre operadores; Certificación: venta con corredor; LSG: compra directa al productor.",
+      "LPG: depósito sin venta; Certificación: compraventa primaria; LSG: retiro físico hacia otro depositario."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 14,
+    "tema": "documentacion_operaciones",
+    "temaLabel": "Operaciones y Documentos",
+    "trampa": false,
+    "pregunta": "¿Qué es una operación secundaria y cuáles son las dos formas en que el vendedor puede comercializar?",
+    "respuesta": "Son las compraventas posteriores a la operación primaria donde ninguna parte es productor (acopiador/cooperativa vende a exportador/industria). Formas: 1) Venta con corredor (comisionista que acerca partes y formaliza) o 2) Venta directa (sin corredor, contratando generalmente un entregador en descarga).",
+    "claves": [
+      "Ninguna parte es productor",
+      "Venta con corredor",
+      "Venta directa (con entregador en descarga)"
+    ],
+    "opciones": [
+      "Compraventa entre operadores (ninguno es productor); se comercializa con corredor o mediante venta directa (con entregador).",
+      "Compraventa donde el productor vende directamente al exportador utilizando un corredor comisionista.",
+      "Compraventa entre acopiadores donde es obligatorio contratar tanto un corredor como un entregador oficial."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 15,
+    "tema": "documentacion_operaciones",
+    "temaLabel": "Operaciones y Documentos",
+    "trampa": false,
+    "pregunta": "¿Qué documento respalda las operaciones secundarias y cuáles son sus datos/cláusulas principales?",
+    "respuesta": "Documento: Contrato o Boleto de Compraventa para cereales y oleaginosas. Datos obligatorios: identificación y CUIT de partes y corredor, producto, cantidad, precio, forma/plazo de pago, lugar/fecha de entrega y cláusula compromisoria (Cámara Arbitral). Cláusulas: incumplimiento de entrega/pago, desacuerdos de calidad/condición y arbitraje.",
+    "claves": [
+      "Boleto de Compraventa",
+      "CUIT, producto, cantidad, precio, entrega",
+      "cláusula compromisoria (Cámara Arbitral)"
+    ],
+    "opciones": [
+      "Identificación y CUIT de comprador, vendedor y corredor (si interviene), producto, cantidad y precio.",
+      "Forma/plazo de pago, lugar y fecha de entrega, y cláusula compromisoria (sometimiento a la Cámara Arbitral).",
+      "Cláusulas de incumplimiento de entrega/pago y desacuerdos por calidad y/o condición al entregar.",
+      "Todas son correctas."
+    ],
+    "correcta": 3
+  },
+  {
+    "id": 16,
+    "tema": "documentacion_operaciones",
+    "temaLabel": "Operaciones y Documentos",
+    "trampa": false,
+    "pregunta": "¿Cuáles son las 3 etapas de una operación secundaria cuando interviene un corredor?",
+    "respuesta": "A) Concertación y Contrato: cierra negocio, confecciona Boleto, firma y registra en Bolsa (sellado). B) Entrega y Recepción: comprador da cupos al corredor, vendedor pide Carta de Porte/CTG y envía camiones; recibidor y entregador controlan peso y calidad. C) Liquidación y Pago: se emite LSG y comprador paga descontando comisión del corredor.",
+    "claves": [
+      "A) Concertación y Contrato (Boleto)",
+      "B) Entrega y Recepción (cupos, Carta de Porte, recibidor/entregador)",
+      "C) Liquidación y Pago (LSG)"
+    ],
+    "opciones": [
+      "Concertación y Contrato (cierre, firma del Boleto y registro/sellado en Bolsa).",
+      "Entrega y Recepción (otorgamiento de cupos, Carta de Porte/CTG y control de peso/calidad en destino).",
+      "Liquidación y Pago (emisión de LSG y pago descontando comisión del corredor y gastos).",
+      "Todas son correctas."
+    ],
+    "correcta": 3
+  },
+  {
+    "id": 17,
+    "tema": "mercados_contratos",
+    "temaLabel": "Mercados y Contratos",
+    "trampa": false,
+    "pregunta": "¿Qué es el mercado físico de granos y qué es la rueda de operaciones?",
+    "respuesta": "También llamado 'mercado disponible', es el ámbito donde se concretan negocios reales de granos entre la oferta (productores, acopiadores, cooperativas) y la demanda (industrias y exportadores). La rueda de operaciones es el sector físico del recinto donde interactúan compradores y vendedores.",
+    "claves": [
+      "Mercado disponible",
+      "oferta (acopiadores/coop/prod) vs demanda (industria/export)",
+      "Rueda de operaciones: sector del recinto"
+    ],
+    "opciones": [
+      "Llamado 'mercado disponible', donde se negocia mercadería real entre oferta y demanda; la rueda es el sector del recinto.",
+      "Llamado 'mercado a término', donde solo se negocian diferencias financieras sin entrega física; la rueda es el puerto.",
+      "Ámbito donde la oferta está representada por exportadores e industrias y la demanda por los productores primarios."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 18,
+    "tema": "canales_operadores",
+    "temaLabel": "Canales y Operadores",
+    "trampa": true,
+    "pregunta": "¿Cuál es la función del corredor de cereales? ¿Toma posesión física de la mercadería?",
+    "respuesta": "Es el intermediario que acerca a vendedores (acopiadores, cooperativas) y compradores (exportadores, industrias) para concretar negocios a cambio de una comisión. NO compra ni toma posesión física de la mercadería.",
+    "claves": [
+      "Intermediario a cambio de comisión",
+      "acerca oferta y demanda",
+      "NO compra ni toma posesión física"
+    ],
+    "opciones": [
+      "Intermediario que acerca a vendedores y compradores por una comisión, SIN comprar ni tomar posesión física del grano.",
+      "Intermediario que compra el grano al vendedor, toma posesión física en tránsito y lo revende al exportador.",
+      "Representante exclusivo del comprador que recibe los camiones en puerto y emite la Carta de Porte."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 19,
+    "tema": "mercados_contratos",
+    "temaLabel": "Mercados y Contratos",
+    "trampa": false,
+    "pregunta": "¿Cómo interactúan los operadores en el mercado físico de granos para concretar negocios?",
+    "respuesta": "Interactúan personalmente en el recinto (rueda de operaciones) y, principalmente, a distancia por teléfono y medios electrónicos (WhatsApp, correo electrónico, plataformas), acordando precio, cantidad y condiciones antes de formalizar el boleto.",
+    "claves": [
+      "Presencialmente en rueda de operaciones",
+      "a distancia por teléfono y medios electrónicos"
+    ],
+    "opciones": [
+      "Presencialmente en la rueda de operaciones y principalmente a distancia por teléfono y medios electrónicos.",
+      "Exclusivamente de forma presencial dentro de la rueda de operaciones bajo subasta a viva voz.",
+      "Únicamente mediante licitación pública electrónica administrada por la Secretaría de Agricultura."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 20,
+    "tema": "mercados_contratos",
+    "temaLabel": "Mercados y Contratos",
+    "trampa": false,
+    "pregunta": "¿En qué consiste la modalidad de compraventa con pago 'contra entrega'?",
+    "respuesta": "Se pacta el precio y se paga al completar la entrega. El contrato dura 30 días y el vendedor debe tener el grano disponible apenas el comprador lo pida; ante incumplimiento se puede exigir cumplimiento o rescindir con indemnización (más intereses si hay mora).",
+    "claves": [
+      "Pago al completar entrega",
+      "duración 30 días",
+      "disponibilidad inmediata al pedido"
+    ],
+    "opciones": [
+      "Se pacta el precio y se paga al completar la entrega; el contrato dura 30 días con disponibilidad inmediata.",
+      "Se pacta el precio y se paga al completar la entrega; el contrato dura 90 días y el vendedor elige cuándo entregar.",
+      "Se paga el 50% al firmar el boleto y el saldo se fija según el precio de pizarra a los 30 días."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 21,
+    "tema": "mercados_contratos",
+    "temaLabel": "Mercados y Contratos",
+    "trampa": false,
+    "pregunta": "¿Qué es la modalidad de compraventa 'Forward'?",
+    "respuesta": "Es un contrato 'a plazo' en el que vendedor y comprador se comprometen a entregar y recibir mercadería en un período futuro (frecuentemente pactado en dólares). Al llegar el período de entrega-recibo, el pago se concreta con la entrega como un 'contado contra entrega'.",
+    "claves": [
+      "Contrato a plazo (período futuro)",
+      "frecuentemente en dólares",
+      "al entregar funciona como contra entrega"
+    ],
+    "opciones": [
+      "Contrato a plazo para entregar y recibir mercadería en un período futuro; al entregarse se paga contra entrega.",
+      "Contrato estandarizado bursátil que se liquida siempre por compensación financiera sin entrega física.",
+      "Contrato de entrega inmediata donde el precio queda abierto para ser fijado por el comprador en el futuro."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 22,
+    "tema": "mercados_contratos",
+    "temaLabel": "Mercados y Contratos",
+    "trampa": false,
+    "pregunta": "¿Qué es la compraventa con 'pago anticipado' y qué es la compraventa 'a fijar precio'?",
+    "respuesta": "Pago anticipado: el comprador paga por adelantado y el vendedor entrega el grano en el plazo pactado. A fijar precio: se acuerda cantidad, grano, lugar y entrega, pero el precio queda abierto para que lo fije el vendedor dentro de un plazo (respetando toneladas mínimas y máximas).",
+    "claves": [
+      "Pago anticipado: paga antes, entrega después",
+      "A fijar: entrega pactada, precio lo fija el vendedor en un plazo"
+    ],
+    "opciones": [
+      "Pago anticipado: se paga antes de la entrega; A fijar: se pacta la entrega y el vendedor fija el precio dentro de un plazo.",
+      "Pago anticipado: el vendedor cobra al entregar; A fijar: el comprador fija el precio libremente sin límite de toneladas.",
+      "Pago anticipado: se paga por adelantado en dólares; A fijar: el precio queda atado exclusivamente al mercado internacional."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 23,
+    "tema": "mercados_contratos",
+    "temaLabel": "Mercados y Contratos",
+    "trampa": false,
+    "pregunta": "¿Cómo funciona la compraventa según 'muestra lacrada'?",
+    "respuesta": "El negocio se cierra tomando como referencia una muestra física aprobada y lacrada por ambas partes (libre de olor objetable e insectos vivos). El vendedor debe entregar mercadería de calidad similar dentro de las tolerancias reglamentarias, o resuelve la Cámara Arbitral.",
+    "claves": [
+      "Muestra física aprobada por ambas partes",
+      "libre de olor objetable e insectos vivos",
+      "resuelve Cámara Arbitral"
+    ],
+    "opciones": [
+      "Toma como referencia una muestra física aprobada por ambas partes (sin olor objetable ni insectos vivos).",
+      "Toma como referencia una muestra extraída por el comprador en destino, admitiendo insectos vivos con rebaja.",
+      "Se pacta según grado estándar oficial sin muestra física, interviniendo la Cámara solo si falta mercadería."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 24,
+    "tema": "mercados_contratos",
+    "temaLabel": "Mercados y Contratos",
+    "trampa": false,
+    "pregunta": "¿Cómo funcionan los 'contratos de canje'?",
+    "respuesta": "Consisten en el intercambio de granos por insumos, maquinaria o vehículos en dos etapas: primero el productor recibe el bien o insumo y luego paga al momento de la cosecha entregando la cantidad de granos equivalente al valor de la deuda.",
+    "claves": [
+      "Intercambio de granos por insumos/bienes",
+      "2 etapas: recibe bien primero, paga con granos a cosecha"
+    ],
+    "opciones": [
+      "Intercambio de granos por insumos o bienes en 2 etapas: recibe el bien primero y paga entregando granos en cosecha.",
+      "Intercambio simultáneo donde el productor entrega primero el grano y cobra en efectivo para comprar insumos.",
+      "Operación financiera donde un banco entrega maquinaria contra el endoso de un Certificado de Depósito."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 25,
+    "tema": "historia_instituciones",
+    "temaLabel": "Historia e Instituciones",
+    "trampa": false,
+    "pregunta": "¿Cuáles son las instituciones del Estado vinculadas al sector y qué función cumple cada una?",
+    "respuesta": "1) Ministerio / Secretaría de Agricultura, Ganadería y Pesca: diseña y ejecuta políticas y planes nacionales de producción, comercialización y sanidad. 2) SENASA: organismo descentralizado que ejecuta y controla sanidad, calidad animal/vegetal e inocuidad alimentaria, fiscalizando tráfico federal, importaciones y exportaciones.",
+    "claves": [
+      "Sec. Agricultura: políticas y planes nacionales",
+      "SENASA: sanidad, calidad, inocuidad y tráfico federal/comercio exterior"
+    ],
+    "opciones": [
+      "Sec. de Agricultura (políticas y planes de producción/comercio) y SENASA (sanidad, calidad e inocuidad alimentaria).",
+      "Sec. de Agricultura (arbitraje de calidad en laboratorio) y SENASA (fijación de precios de pizarra diarios).",
+      "ARCA (control sanitario de exportaciones) y Bolsa de Cereales (habilitación obligatoria en RUCA)."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 26,
+    "tema": "historia_instituciones",
+    "temaLabel": "Historia e Instituciones",
+    "trampa": false,
+    "pregunta": "¿Cuáles son las 6 Bolsas de Comercio / Cereales del país y dónde se ubican?",
+    "respuesta": "Son 6: Bolsa de Cereales de Buenos Aires, Bolsa de Comercio de Rosario, Bolsa de Comercio de Santa Fe, Bolsa de Cereales de Bahía Blanca, Bolsa de Cereales de Entre Ríos (Paraná) y Bolsa de Cereales de Córdoba.",
+    "claves": [
+      "Buenos Aires, Rosario, Santa Fe",
+      "Bahía Blanca, Entre Ríos (Paraná), Córdoba"
+    ],
+    "opciones": [
+      "Buenos Aires, Rosario, Santa Fe, Bahía Blanca, Entre Ríos y Córdoba.",
+      "Buenos Aires, Rosario, Santa Fe, Bahía Blanca, La Pampa y Mendoza.",
+      "Buenos Aires, Rosario, Mar del Plata, Paraná, Córdoba y Tucumán."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 27,
+    "tema": "historia_instituciones",
+    "temaLabel": "Historia e Instituciones",
+    "trampa": false,
+    "pregunta": "¿Qué son las Cámaras Arbitrales, cuántas hay en Argentina y dónde están establecidas?",
+    "respuesta": "Son entidades privadas de carácter civil que prestan servicios técnicos y arbitrales a la cadena granaria. Son 6 y están en: Buenos Aires, Rosario, Santa Fe, Paraná (Entre Ríos), Córdoba y Bahía Blanca.",
+    "claves": [
+      "Entidades privadas de carácter civil",
+      "Son 6: Bs. As., Rosario, Santa Fe, Paraná, Córdoba y Bahía Blanca"
+    ],
+    "opciones": [
+      "Entidades privadas civiles; son 6 ubicadas en Buenos Aires, Rosario, Santa Fe, Paraná, Córdoba y Bahía Blanca.",
+      "Organismos estatales autárquicos; son 6 ubicadas en las principales aduanas portuarias del país.",
+      "Entidades privadas civiles; son 5 ubicadas únicamente en Buenos Aires, Rosario, Santa Fe, Córdoba y Bahía Blanca."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 28,
+    "tema": "historia_instituciones",
+    "temaLabel": "Historia e Instituciones",
+    "trampa": false,
+    "pregunta": "¿Cuáles son las funciones básicas de las Cámaras Arbitrales?",
+    "respuesta": "1) Arbitraje y mediación (resolver conflictos mediante laudos). 2) Análisis de calidad en laboratorio (y dirimir desacuerdos). 3) Fijación de precios de pizarra diarios. 4) Reglamentación, usos del comercio y peritajes.",
+    "claves": [
+      "Arbitraje y mediación (laudos)",
+      "Laboratorio / análisis de calidad",
+      "Fijación precios de pizarra",
+      "Reglamentación y peritajes"
+    ],
+    "opciones": [
+      "Arbitraje y mediación para resolver conflictos comerciales y de calidad mediante laudos.",
+      "Análisis físico, comercial e industrial de muestras en laboratorio y dirimir desacuerdos.",
+      "Fijación diaria de precios de pizarra, reglamentación de usos del comercio y peritajes.",
+      "Todas son correctas."
+    ],
+    "correcta": 3
+  },
+  {
+    "id": 29,
+    "tema": "mercados_contratos",
+    "temaLabel": "Mercados y Contratos",
+    "trampa": false,
+    "pregunta": "¿Qué es el Mercado a Futuro y cuál existe en Argentina?",
+    "respuesta": "Es un mercado institucionalizado donde se negocian contratos estandarizados para comprar o vender granos en una fecha futura a un precio pactado hoy, permitiendo cubrirse ante variaciones de precios. En Argentina opera MATba ROFEX (fusión del Mercado a Término de Buenos Aires y ROFEX).",
+    "claves": [
+      "Contratos estandarizados a fecha futura",
+      "cobertura de riesgo precio",
+      "MATba ROFEX en Argentina"
+    ],
+    "opciones": [
+      "Mercado de contratos estandarizados a fecha futura para cobertura de precios; en Argentina es MATba ROFEX.",
+      "Mercado estatal donde se pactan contratos a medida entre partes sin estandarización; en Argentina es RUCA.",
+      "Mercado de entrega inmediata en puerto donde los precios se fijan al momento de la descarga."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 30,
+    "tema": "mercados_contratos",
+    "temaLabel": "Mercados y Contratos",
+    "trampa": false,
+    "pregunta": "¿Qué tipos de participantes operan en el Mercado a Futuro?",
+    "respuesta": "Existen principalmente 3 tipos: 1) Coberturistas (productores, acopiadores, exportadores/industrias que buscan asegurar precio y cubrir riesgo). 2) Especuladores o inversores (asumen riesgo buscando ganancia financiera por cambios de precio, aportando liquidez). 3) Arbitrajistas (aprovechan diferencias de precios entre plazas o plazos).",
+    "claves": [
+      "Coberturistas (aseguran precio)",
+      "Especuladores (asumen riesgo y dan liquidez)",
+      "Arbitrajistas (diferencias de precios)"
+    ],
+    "opciones": [
+      "Coberturistas: productores, acopiadores o exportadores que buscan asegurar precio y reducir riesgo.",
+      "Especuladores o inversores: asumen riesgo buscando ganancia por cambios de precio y aportan liquidez.",
+      "Arbitrajistas: aprovechan diferencias o desfasajes de precios entre distintas plazas o plazos.",
+      "Todas son correctas."
+    ],
+    "correcta": 3
+  },
+  {
+    "id": 31,
+    "tema": "mercados_contratos",
+    "temaLabel": "Mercados y Contratos",
+    "trampa": true,
+    "pregunta": "¿Cómo se liquidan los contratos en el Mercado a Futuro?",
+    "respuesta": "Se liquidan de dos formas: 1) Por compensación / cierre anticipado (operación inversa antes del vencimiento, liquidando solo la diferencia de precio en dinero; es la más habitual). 2) Por entrega física de la mercadería al vencimiento del contrato según las condiciones reglamentarias.",
+    "claves": [
+      "1) Compensación / diferencia de precio (más habitual)",
+      "2) Entrega física al vencimiento"
+    ],
+    "opciones": [
+      "Por compensación financiera antes del vencimiento (operación inversa) o por entrega física de la mercadería al vencimiento.",
+      "Únicamente mediante entrega física obligatoria de los camiones en el puerto fijado por el contrato.",
+      "Exclusivamente por compensación financiera, estando prohibida la entrega física de mercadería en MATba ROFEX."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 32,
+    "tema": "documentacion_operaciones",
+    "temaLabel": "Operaciones y Documentos",
+    "trampa": false,
+    "pregunta": "¿Qué es el Boleto de Compraventa de granos y qué secuencia sigue?",
+    "respuesta": "Es el contrato escrito que formaliza la compraventa entre comprador y vendedor (con o sin corredor), fijando cantidad, calidad, precio, entrega y arbitraje. Secuencia: 1) Concertación del negocio, 2) Confección y firma del boleto, 3) Registro y sellado en la Bolsa, 4) Entrega con cupos/Carta de Porte y 5) Liquidación (LSG) y pago.",
+    "claves": [
+      "Contrato escrito de compraventa",
+      "Secuencia: Concertación -> Firma -> Registro en Bolsa -> Entrega -> Liquidación/Pago"
+    ],
+    "opciones": [
+      "Contrato que formaliza el negocio; sigue: Concertación ➔ Firma ➔ Registro en Bolsa ➔ Entrega ➔ Liquidación y Pago.",
+      "Contrato que formaliza el negocio; sigue: Entrega física ➔ Emisión de LPG ➔ Registro en Bolsa ➔ Firma del Boleto.",
+      "Comprobante fiscal emitido por ARCA que reemplaza a la Carta de Porte durante el transporte en camión."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 33,
+    "tema": "documentacion_operaciones",
+    "temaLabel": "Operaciones y Documentos",
+    "trampa": false,
+    "pregunta": "¿Qué es el sistema CONFIRMA?",
+    "respuesta": "Es la plataforma digital implementada por las Bolsas de Comercio/Cereales para la emisión, firma electrónica y registración ágil y segura de los Boletos de Compraventa de granos y sus adendas.",
+    "claves": [
+      "Plataforma digital de las Bolsas",
+      "firma electrónica y registro de Boletos de Compraventa"
+    ],
+    "opciones": [
+      "Plataforma digital de las Bolsas para firmar electrónicamente y registrar Boletos de Compraventa de granos.",
+      "Sistema digital de ARCA para solicitar el Código de Trazabilidad de Granos (CTG) y cartas de porte.",
+      "Sistema de las Cámaras Arbitrales para notificar automáticamente el resultado de análisis de laboratorio."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 34,
+    "tema": "documentacion_operaciones",
+    "temaLabel": "Operaciones y Documentos",
+    "trampa": false,
+    "pregunta": "¿Qué es un Warrant y qué dos certificados lo componen?",
+    "respuesta": "Es un instrumento financiero / título de crédito que permite al dueño de granos depositados obtener financiamiento dejando la mercadería en garantía (inmovilizada en depósito autorizado). Se compone de dos documentos: 1) Certificado de Depósito (acredita la propiedad del grano) y 2) Warrant propiamente dicho (instrumento de crédito/prenda para descontar en bancos).",
+    "claves": [
+      "Título de crédito con granos depositados en garantía",
+      "1) Certificado de Depósito (propiedad)",
+      "2) Warrant (crédito/garantía)"
+    ],
+    "opciones": [
+      "Título de crédito con granos en garantía; se integra por el Certificado de Depósito (propiedad) y el Warrant (crédito).",
+      "Título de crédito con granos en garantía; se integra por la Carta de Porte (propiedad) y la LPG (crédito).",
+      "Permiso de exportación donde el Certificado de Depósito acredita calidad y el Warrant autoriza el embarque."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 35,
+    "tema": "calidad_arbitraje",
+    "temaLabel": "Calidad, Arbitraje y Precios",
+    "trampa": false,
+    "pregunta": "¿Qué es una reconsideración de análisis?",
+    "respuesta": "Es el derecho que tiene cualquiera de las partes (comprador o vendedor) de solicitar a la Cámara Arbitral que vuelva a analizar una muestra lacrada cuando está en disconformidad con el resultado del primer análisis de calidad o condición.",
+    "claves": [
+      "Solicitud ante Cámara Arbitral",
+      "nuevo análisis sobre muestra lacrada",
+      "por disconformidad con el primer resultado"
+    ],
+    "opciones": [
+      "Pedido a la Cámara Arbitral para volver a analizar una muestra lacrada por disconformidad con el primer análisis.",
+      "Pedido al recibidor del puerto para volver a calar el camión en la plataforma antes de descargar.",
+      "Solicitud ante SENASA para impugnar el precio de pizarra fijado por la Cámara Arbitral."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 36,
+    "tema": "calidad_arbitraje",
+    "temaLabel": "Calidad, Arbitraje y Precios",
+    "trampa": false,
+    "pregunta": "¿Cuál es el procedimiento para solicitar una reconsideración de análisis?",
+    "respuesta": "La parte disconforme presenta la solicitud por escrito ante la Cámara Arbitral dentro del plazo reglamentario (generalmente dentro de los 5 días hábiles de recibido el certificado), abonando el arancel correspondiente. La Cámara cita a las partes y practica un nuevo análisis sobre el duplicado/triplicado de la muestra lacrada.",
+    "claves": [
+      "Solicitud escrita dentro del plazo reglamentario",
+      "pago de arancel",
+      "análisis sobre muestra lacrada duplicada"
+    ],
+    "opciones": [
+      "Presentar solicitud escrita en plazo reglamentario, abonar arancel y analizar el duplicado de la muestra lacrada.",
+      "Presentar reclamo verbal en el puerto dentro de las 24 horas y extraer una muestra nueva del silo.",
+      "Solicitar por escrito a ARCA la anulación de la LSG hasta que el comprador acepte la calidad original."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 37,
+    "tema": "calidad_arbitraje",
+    "temaLabel": "Calidad, Arbitraje y Precios",
+    "trampa": true,
+    "pregunta": "En términos reglamentarios, ¿qué es la 'repetición de la reconsideración'?",
+    "respuesta": "Es una instancia excepcional (cuando persiste duda fundada o error manifiesto tras la primera reconsideración, según reglamento de Cámara) donde se realiza una última verificación técnica definitiva sobre la muestra lacrada restante, cuyo fallo resulta inapelable.",
+    "claves": [
+      "Instancia excepcional tras la reconsideración",
+      "última verificación sobre muestra restante",
+      "resultado definitivo / inapelable"
+    ],
+    "opciones": [
+      "Instancia excepcional de última verificación sobre la muestra lacrada restante cuando persiste duda o error, con fallo definitivo.",
+      "Instancia ordinaria que cualquiera de las partes puede pedir libremente hasta tres veces sobre la misma muestra.",
+      "Apelación judicial fuera de la Cámara Arbitral que anula todas las muestras lacradas anteriores."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 38,
+    "tema": "calidad_arbitraje",
+    "temaLabel": "Calidad, Arbitraje y Precios",
+    "trampa": false,
+    "pregunta": "¿Qué agentes intervienen en las operaciones terciarias (comercio exterior / exportación)?",
+    "respuesta": "Intervienen: Exportadores (vendedores locales), Importadores o compradores del exterior, Brokers / corredores internacionales, Agentes marítimos y despachantes de aduana, Empresas controladoras / peritos (supervisión de carga y calidad), Terminales portuarias, Aduana (ARCA) y SENASA.",
+    "claves": [
+      "Exportador e Importador exterior",
+      "Broker internacional",
+      "Despachante / Agente marítimo",
+      "Controladoras, Aduana y SENASA"
+    ],
+    "opciones": [
+      "Exportadores locales, importadores o compradores del exterior y brokers/corredores internacionales.",
+      "Agentes marítimos, despachantes de aduana y empresas controladoras/peritos de carga y calidad.",
+      "Terminales portuarias, Aduana (ARCA) y SENASA en el control sanitario y fiscal.",
+      "Todas son correctas."
+    ],
+    "correcta": 3
+  },
+  {
+    "id": 39,
+    "tema": "calidad_arbitraje",
+    "temaLabel": "Calidad, Arbitraje y Precios",
+    "trampa": true,
+    "pregunta": "¿Qué significan los precios FOB, FAS y CIF en el comercio de granos?",
+    "respuesta": "FAS (Free Alongside Ship): mercadería puesta al costado del buque en puerto de embarque (antes de subirla). FOB (Free On Board): mercadería cargada a bordo del buque en puerto de origen (riesgo y flete internacional corren por el comprador). CIF (Cost, Insurance and Freight): incluye costo del grano + seguro + flete marítimo hasta el puerto de destino.",
+    "claves": [
+      "FAS: al costado del buque",
+      "FOB: cargada a bordo en origen",
+      "CIF: costo + seguro + flete hasta destino"
+    ],
+    "opciones": [
+      "FAS: al costado del buque; FOB: cargada a bordo en origen; CIF: costo + seguro + flete hasta destino.",
+      "FAS: cargada a bordo en origen; FOB: al costado del buque; CIF: costo + seguro sin incluir flete marítimo.",
+      "FAS: puesta en planta de acopio; FOB: puesta al costado del buque; CIF: pagada en destino sin seguro."
+    ],
+    "correcta": 0
+  },
+  {
+    "id": 40,
+    "tema": "calidad_arbitraje",
+    "temaLabel": "Calidad, Arbitraje y Precios",
+    "trampa": false,
+    "pregunta": "¿Cómo se calcula o surge el precio FAS Teórico (capacidad de pago de la exportación)?",
+    "respuesta": "Se parte del precio internacional FOB en puerto argentino y se le restan todos los costos y tributos necesarios para llevar el grano desde el puerto hasta el barco: derechos de exportación (retenciones) y gastos de elevación / embarque portuario (fobbing). Fórmula: FAS Teórico = FOB - Retenciones - Gastos de embarque (Fobbing).",
+    "claves": [
+      "Parte del precio FOB",
+      "menos retenciones (derechos de exportación)",
+      "menos gastos de embarque (fobbing)"
+    ],
+    "opciones": [
+      "Parte del precio FOB y se le restan los derechos de exportación (retenciones) y los gastos de embarque (fobbing).",
+      "Parte del precio FOB y se le suman los derechos de exportación (retenciones) y el flete marítimo internacional.",
+      "Parte del precio CIF en destino y se le restan únicamente las comisiones del corredor local."
+    ],
+    "correcta": 0
+  }
+]
+  </script>
+
+  <script>
+    const RAW_DATA = JSON.parse(document.getElementById("banco-preguntas-json").textContent);
+
+    let state = {
+      mode: "flashcards", // "flashcards" | "quiz" | "exam"
+      filter: "all",
+      search: "",
+      shuffled: false,
+      currentIndex: 0,
+      revealed: false,
+      selectedOption: null,
+      quizCorrect: 0,
+      quizAnswered: 0,
+      examAnswers: {},
+      examSubmitted: false,
+      examOnlyErrors: false,
+      examStartSeconds: 0,
+      examDurationSeconds: 0,
+      reviewIds: JSON.parse(localStorage.getItem("perito_com_review_ids") || "[]"),
+      knownIds: JSON.parse(localStorage.getItem("perito_com_known_ids") || "[]"),
+      orderMap: RAW_DATA.map((_, idx) => idx),
+      shuffledOptionsCache: {}
+    };
+
+    let seconds = 0;
+    let timerRunning = true;
+    setInterval(() => {
+      if (!timerRunning) return;
+      seconds++;
+      const mins = String(Math.floor(seconds / 60)).padStart(2, "0");
+      const secs = String(seconds % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${mins}:${secs}`;
+    }, 1000);
+
+    function formatDuration(totalSecs) {
+      const m = String(Math.floor(totalSecs / 60)).padStart(2, "0");
+      const s = String(totalSecs % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    document.getElementById("timerToggle").addEventListener("click", (e) => {
+      timerRunning = !timerRunning;
+      e.target.textContent = timerRunning ? "Pausar" : "Reanudar";
+    });
+
+    document.getElementById("timerReset").addEventListener("click", () => {
+      seconds = 0;
+      document.getElementById("timerDisplay").textContent = "00:00";
+    });
+
+    function saveMarks() {
+      localStorage.setItem("perito_com_review_ids", JSON.stringify(state.reviewIds));
+      localStorage.setItem("perito_com_known_ids", JSON.stringify(state.knownIds));
+      document.getElementById("reviewCount").textContent = state.reviewIds.length;
+    }
+
+    function getFilteredList() {
+      const ordered = state.orderMap.map(i => RAW_DATA[i]);
+      const validThemes = [
+        "historia_instituciones",
+        "canales_operadores",
+        "documentacion_operaciones",
+        "mercados_contratos",
+        "calidad_arbitraje"
+      ];
+      return ordered.filter(item => {
+        if (state.filter === "trampa" && !item.trampa) return false;
+        if (state.filter === "repasar" && !state.reviewIds.includes(item.id)) return false;
+        if (validThemes.includes(state.filter) && item.tema !== state.filter) return false;
+        if (state.search.trim() !== "") {
+          const q = state.search.toLowerCase();
+          const haystack = [
+            item.pregunta,
+            item.respuesta,
+            item.temaLabel,
+            ...item.claves
+          ].join(" ").toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // Mezcla las opciones aleatoriamente; si existe "Todas son correctas.", la mantiene al final (D)
+    function getShuffledOptions(item) {
+      if (state.shuffledOptionsCache[item.id]) {
+        return state.shuffledOptionsCache[item.id];
+      }
+      const indexed = item.opciones.map((text, idx) => ({
+        text,
+        isCorrect: idx === item.correcta,
+        isAllCorrectOption: text.trim().toLowerCase() === "todas son correctas."
+      }));
+
+      const allCorrectItem = indexed.find(o => o.isAllCorrectOption);
+      const regularItems = indexed.filter(o => !o.isAllCorrectOption);
+
+      for (let i = regularItems.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [regularItems[i], regularItems[j]] = [regularItems[j], regularItems[i]];
+      }
+
+      const finalOpts = allCorrectItem ? [...regularItems, allCorrectItem] : regularItems;
+      state.shuffledOptionsCache[item.id] = finalOpts;
+      return finalOpts;
+    }
+
+    function shuffleQuestionsOrder() {
+      const arr = RAW_DATA.map((_, idx) => idx);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      state.orderMap = arr;
+      state.shuffledOptionsCache = {};
+    }
+
+    function resetExam() {
+      state.examAnswers = {};
+      state.examSubmitted = false;
+      state.examOnlyErrors = false;
+      state.examStartSeconds = seconds;
+      state.examDurationSeconds = 0;
+      state.currentIndex = 0;
+      state.shuffledOptionsCache = {};
+    }
+
+    function render() {
+      saveMarks();
+      const list = getFilteredList();
+      const studyArea = document.getElementById("studyArea");
+      const counterText = document.getElementById("counterText");
+      const scoreText = document.getElementById("scoreText");
+      const progressFill = document.getElementById("progressFill");
+      const letters = ["A", "B", "C", "D"];
+
+      if (list.length === 0) {
+        counterText.textContent = "0 preguntas encontradas";
+        progressFill.style.width = "0%";
+        studyArea.innerHTML = `
+          <div class="study-card empty-state">
+            <p><strong>No hay preguntas que coincidan con este filtro.</strong></p>
+            <p style="margin-top:6px; font-size:0.9rem;">Probá limpiar el buscador o volver a "Todas".</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.currentIndex >= list.length) state.currentIndex = 0;
+      if (state.currentIndex < 0) state.currentIndex = list.length - 1;
+
+      if (state.mode === "exam") {
+        const answeredCount = list.filter(q => state.examAnswers[q.id] !== undefined).length;
+        scoreText.textContent = `Respondidas en simulacro: ${answeredCount} / ${list.length}`;
+
+        if (state.examSubmitted) {
+          counterText.textContent = `Boletín final · ${list.length} preguntas evaluadas`;
+          progressFill.style.width = "100%";
+
+          let correctCount = 0;
+          let wrongItems = [];
+          const details = list.map((item, idx) => {
+            const opts = getShuffledOptions(item);
+            const chosenIdx = state.examAnswers[item.id];
+            const chosenOpt = chosenIdx !== undefined ? opts[chosenIdx] : null;
+            const correctOpt = opts.find(o => o.isCorrect);
+            const isOk = chosenOpt ? chosenOpt.isCorrect : false;
+            if (isOk) correctCount++;
+            else wrongItems.push(item);
+            return { item, idx, chosenOpt, correctOpt, isOk };
+          });
+
+          const pct = Math.round((correctCount / list.length) * 100);
+          const passed = pct >= 70;
+          const shownDetails = state.examOnlyErrors ? details.filter(d => !d.isOk) : details;
+
+          studyArea.innerHTML = `
+            <div class="study-card">
+              <div class="report-header">
+                <div style="font-size:0.85rem; font-weight:700; text-transform:uppercase; color:var(--text-muted);">
+                  Resultado del Simulacro de Examen
+                </div>
+                <div class="score-big ${passed ? '' : 'fail'}">${correctCount} / ${list.length} (${pct}%)</div>
+                <div style="font-size:0.95rem; font-weight:600; color:${passed ? 'var(--ok-text)' : 'var(--err-text)'};">
+                  ${passed ? '¡Buen nivel! Superaste el 70% de aciertos.' : 'Conviene reforzar los temas marcados abajo.'}
+                </div>
+                <div class="report-stats">
+                  <span class="stat-pill" style="color:var(--ok-text);">✓ Correctas: ${correctCount}</span>
+                  <span class="stat-pill" style="color:var(--err-text);">✕ Incorrectas / Sin responder: ${list.length - correctCount}</span>
+                  <span class="stat-pill">⏱ Tiempo: ${formatDuration(state.examDurationSeconds)}</span>
+                </div>
+                <div class="report-actions">
+                  <button class="btn btn-exam" id="retryExamBtn">Nuevo simulacro (rotar todo)</button>
+                  <button class="btn" id="toggleErrorsBtn">
+                    ${state.examOnlyErrors ? 'Ver todas (' + list.length + ')' : 'Ver solo incorrectas (' + wrongItems.length + ')'}
+                  </button>
+                  ${wrongItems.length > 0 ? `<button class="btn btn-review" id="sendErrorsToReviewBtn">Enviar ${wrongItems.length} falladas a "A repasar"</button>` : ''}
+                </div>
+              </div>
+
+              <div class="review-list">
+                ${shownDetails.map(d => `
+                  <div class="review-item ${d.isOk ? 'is-ok' : 'is-err'}">
+                    <div class="badges">
+                      <span class="badge badge-num">#${d.item.id}</span>
+                      <span class="badge badge-tema">${d.item.temaLabel}</span>
+                      ${d.item.trampa ? '<span class="badge badge-trap">Clave / Trampa</span>' : ''}
+                      ${d.item.opciones.length === 4 ? '<span class="badge badge-allok">4 Opciones</span>' : ''}
+                      <span class="badge" style="background:${d.isOk ? 'var(--ok-bg)' : 'var(--err-bg)'}; color:${d.isOk ? 'var(--ok-text)' : 'var(--err-text)'};">
+                        ${d.isOk ? '✓ Bien contestada' : '✕ Incorrecta'}
+                      </span>
+                    </div>
+                    <div class="review-q">${d.item.pregunta}</div>
+                    <div class="review-line">
+                      <strong>Tu respuesta:</strong>
+                      <span style="color:${d.isOk ? 'var(--ok-text)' : 'var(--err-text)'};">
+                        ${d.chosenOpt ? d.chosenOpt.text : '<em>Sin responder</em>'}
+                      </span>
+                    </div>
+                    ${!d.isOk ? `<div class="review-line"><strong>Respuesta correcta:</strong> <span style="color:var(--ok-text);">${d.correctOpt.text}</span></div>` : ''}
+                    <div class="review-line" style="color:var(--text-muted); margin-top:4px;">${d.item.respuesta}</div>
+                    <div class="keywords-list" style="margin-top:8px;">
+                      ${d.item.claves.map(k => `<span class="keyword-pill">${k}</span>`).join("")}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+
+          document.getElementById("retryExamBtn").addEventListener("click", () => {
+            shuffleQuestionsOrder();
+            state.shuffled = true;
+            document.getElementById("shuffleBtn").classList.add("active");
+            resetExam();
+            render();
+          });
+
+          document.getElementById("toggleErrorsBtn").addEventListener("click", () => {
+            state.examOnlyErrors = !state.examOnlyErrors;
+            render();
+          });
+
+          const sendErrBtn = document.getElementById("sendErrorsToReviewBtn");
+          if (sendErrBtn) {
+            sendErrBtn.addEventListener("click", () => {
+              wrongItems.forEach(w => {
+                if (!state.reviewIds.includes(w.id)) state.reviewIds.push(w.id);
+                state.knownIds = state.knownIds.filter(id => id !== w.id);
+              });
+              saveMarks();
+              sendErrBtn.textContent = "✓ Guardadas en 'A repasar'";
+              sendErrBtn.disabled = true;
+            });
+          }
+          return;
+        }
+
+        const item = list[state.currentIndex];
+        const opts = getShuffledOptions(item);
+        const chosenIdx = state.examAnswers[item.id];
+
+        counterText.textContent = `Simulacro · Pregunta ${state.currentIndex + 1} de ${list.length} (ID #${item.id})`;
+        progressFill.style.width = `${(answeredCount / list.length) * 100}%`;
+
+        studyArea.innerHTML = `
+          <div class="study-card">
+            <div>
+              <div class="exam-nav-map" title="Navegador rápido de preguntas">
+                ${list.map((q, idx) => {
+                  const isAns = state.examAnswers[q.id] !== undefined;
+                  const isCurr = idx === state.currentIndex;
+                  return `<button class="map-dot ${isAns ? 'answered' : ''} ${isCurr ? 'current' : ''}" data-jump-idx="${idx}">${idx + 1}</button>`;
+                }).join("")}
+              </div>
+
+              <div class="badges">
+                <span class="badge badge-num">#${item.id}</span>
+                <span class="badge badge-tema">${item.temaLabel}</span>
+                ${item.trampa ? '<span class="badge badge-trap">Clave / Trampa</span>' : ''}
+                ${opts.length === 4 ? '<span class="badge badge-allok">4 Opciones</span>' : ''}
+              </div>
+
+              <div class="question-text" style="margin-top:14px;">${item.pregunta}</div>
+
+              <div class="options-list">
+                ${opts.map((opt, idx) => {
+                  const isSelected = chosenIdx === idx;
+                  return `
+                    <button class="option-btn ${isSelected ? 'selected-neutral' : ''}" data-exam-opt="${idx}">
+                      <span class="option-letter">${letters[idx]}</span>
+                      <span>${opt.text}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <div class="nav-group">
+                <button class="btn" id="prevBtn" ${list.length <= 1 ? "disabled" : ""}>← Anterior</button>
+                <button class="btn btn-primary" id="nextBtn" ${list.length <= 1 ? "disabled" : ""}>Siguiente →</button>
+              </div>
+              <div class="mark-group">
+                <button class="btn btn-exam" id="finishExamBtn">
+                  Finalizar y corregir (${answeredCount}/${list.length})
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.querySelectorAll(".map-dot").forEach(dot => {
+          dot.addEventListener("click", () => {
+            state.currentIndex = Number(dot.dataset.jumpIdx);
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-exam-opt]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.examAnswers[item.id] = Number(btn.dataset.examOpt);
+            render();
+          });
+        });
+
+        document.getElementById("prevBtn").addEventListener("click", () => goStep(-1));
+        document.getElementById("nextBtn").addEventListener("click", () => goStep(1));
+        document.getElementById("finishExamBtn").addEventListener("click", () => {
+          state.examSubmitted = true;
+          state.examDurationSeconds = Math.max(1, seconds - state.examStartSeconds);
+          render();
+        });
+        return;
+      }
+
+      scoreText.textContent = `Aciertos en práctica: ${state.quizCorrect} / ${state.quizAnswered}`;
+
+      const item = list[state.currentIndex];
+      const opts = getShuffledOptions(item);
+      const isReview = state.reviewIds.includes(item.id);
+      const isKnown = state.knownIds.includes(item.id);
+
+      counterText.textContent = `Pregunta ${state.currentIndex + 1} de ${list.length} (ID #${item.id})`;
+      progressFill.style.width = `${((state.currentIndex + 1) / list.length) * 100}%`;
+
+      const badgesHtml = `
+        <div class="badges">
+          <span class="badge badge-num">#${item.id}</span>
+          <span class="badge badge-tema">${item.temaLabel}</span>
+          ${item.trampa ? '<span class="badge badge-trap">Clave / Trampa</span>' : ''}
+          ${opts.length === 4 ? '<span class="badge badge-allok">4 Opciones</span>' : ''}
+          ${isReview ? '<span class="badge badge-review">A repasar</span>' : ''}
+        </div>
+      `;
+
+      const keywordsHtml = `
+        <div class="keywords-box">
+          <div class="keywords-title">Palabras y datos clave para fijar</div>
+          <div class="keywords-list">
+            ${item.claves.map(k => `<span class="keyword-pill">${k}</span>`).join("")}
+          </div>
+        </div>
+      `;
+
+      let bodyHtml = "";
+
+      if (state.mode === "flashcards") {
+        bodyHtml = `
+          <div>
+            ${badgesHtml}
+            <div class="question-text" style="margin-top:14px;">${item.pregunta}</div>
+            ${
+              state.revealed
+                ? `<div class="answer-box">
+                    <div class="answer-label">Respuesta correcta</div>
+                    <div class="answer-text">${item.respuesta}</div>
+                    ${keywordsHtml}
+                  </div>`
+                : `<button class="reveal-btn" id="revealBtn">Mostrar respuesta y palabras clave (Espacio)</button>`
+            }
+          </div>
+        `;
+      } else {
+        const answered = state.selectedOption !== null;
+
+        bodyHtml = `
+          <div>
+            ${badgesHtml}
+            <div class="question-text" style="margin-top:14px;">${item.pregunta}</div>
+            <div class="options-list">
+              ${opts.map((opt, idx) => {
+                let cls = "option-btn";
+                if (answered) {
+                  if (opt.isCorrect) cls += " correct";
+                  else if (state.selectedOption === idx) cls += " wrong";
+                }
+                return `
+                  <button class="${cls}" data-opt-idx="${idx}" ${answered ? "disabled" : ""}>
+                    <span class="option-letter">${letters[idx]}</span>
+                    <span>${opt.text}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            ${
+              answered
+                ? `<div class="answer-box">
+                    <div class="answer-label">Explicación completa</div>
+                    <div class="answer-text">${item.respuesta}</div>
+                    ${keywordsHtml}
+                  </div>`
+                : ""
+            }
+          </div>
+        `;
+      }
+
+      studyArea.innerHTML = `
+        <div class="study-card">
+          ${bodyHtml}
+          <div class="card-footer">
+            <div class="nav-group">
+              <button class="btn" id="prevBtn" ${list.length <= 1 ? "disabled" : ""}>← Anterior</button>
+              <button class="btn btn-primary" id="nextBtn" ${list.length <= 1 ? "disabled" : ""}>Siguiente →</button>
+            </div>
+            <div class="mark-group">
+              <button class="btn ${isReview ? 'btn-review' : ''}" id="markReviewBtn">
+                ${isReview ? "★ En repaso" : "☆ Marcar a repasar"}
+              </button>
+              <button class="btn ${isKnown ? 'btn-known' : ''}" id="markKnownBtn">
+                ${isKnown ? "✓ Sabida" : "Marcar sabida"}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const revealBtn = document.getElementById("revealBtn");
+      if (revealBtn) {
+        revealBtn.addEventListener("click", () => {
+          state.revealed = true;
+          render();
+        });
+      }
+
+      document.querySelectorAll("[data-opt-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.optIdx);
+          const currentOpts = getShuffledOptions(item);
+          state.selectedOption = idx;
+          state.quizAnswered++;
+          if (currentOpts[idx].isCorrect) {
+            state.quizCorrect++;
+          } else {
+            if (!state.reviewIds.includes(item.id)) {
+              state.reviewIds.push(item.id);
+            }
+          }
+          render();
+        });
+      });
+
+      document.getElementById("prevBtn").addEventListener("click", () => goStep(-1));
+      document.getElementById("nextBtn").addEventListener("click", () => goStep(1));
+
+      document.getElementById("markReviewBtn").addEventListener("click", () => {
+        if (state.reviewIds.includes(item.id)) {
+          state.reviewIds = state.reviewIds.filter(id => id !== item.id);
+        } else {
+          state.reviewIds.push(item.id);
+          state.knownIds = state.knownIds.filter(id => id !== item.id);
+        }
+        render();
+      });
+
+      document.getElementById("markKnownBtn").addEventListener("click", () => {
+        if (state.knownIds.includes(item.id)) {
+          state.knownIds = state.knownIds.filter(id => id !== item.id);
+        } else {
+          state.knownIds.push(item.id);
+          state.reviewIds = state.reviewIds.filter(id => id !== item.id);
+        }
+        render();
+      });
+    }
+
+    function goStep(delta) {
+      state.currentIndex += delta;
+      state.revealed = false;
+      state.selectedOption = null;
+      // Al avanzar o retroceder en práctica/tarjetas, re-mezclar las opciones de la nueva tarjeta
+      const list = getFilteredList();
+      if (list.length > 0) {
+        const nextIdx = (state.currentIndex + list.length) % list.length;
+        delete state.shuffledOptionsCache[list[nextIdx].id];
+      }
+      render();
+    }
+
+    function setActiveModeButton(activeId) {
+      ["modeFlashcards", "modeQuiz", "modeExam"].forEach(id => {
+        document.getElementById(id).classList.toggle("active", id === activeId);
+      });
+    }
+
+    document.getElementById("modeFlashcards").addEventListener("click", () => {
+      state.mode = "flashcards";
+      state.revealed = false;
+      setActiveModeButton("modeFlashcards");
+      render();
+    });
+
+    document.getElementById("modeQuiz").addEventListener("click", () => {
+      state.mode = "quiz";
+      state.selectedOption = null;
+      state.shuffledOptionsCache = {};
+      setActiveModeButton("modeQuiz");
+      render();
+    });
+
+    document.getElementById("modeExam").addEventListener("click", () => {
+      state.mode = "exam";
+      if (Object.keys(state.examAnswers).length === 0 && !state.examSubmitted) {
+        state.examStartSeconds = seconds;
+        state.shuffledOptionsCache = {};
+      }
+      setActiveModeButton("modeExam");
+      render();
+    });
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        state.filter = chip.dataset.filter;
+        state.currentIndex = 0;
+        state.revealed = false;
+        state.selectedOption = null;
+        state.shuffledOptionsCache = {};
+        if (state.mode === "exam") {
+          resetExam();
+        }
+        render();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      state.currentIndex = 0;
+      state.revealed = false;
+      state.selectedOption = null;
+      render();
+    });
+
+    // Botón mejorado: permite volver a rotar preguntas y opciones cada vez que se presiona
+    document.getElementById("shuffleBtn").addEventListener("click", (e) => {
+      state.shuffled = true;
+      e.target.classList.add("active");
+      shuffleQuestionsOrder();
+      state.currentIndex = 0;
+      state.revealed = false;
+      state.selectedOption = null;
+      if (state.mode === "exam") {
+        resetExam();
+      }
+      render();
+    });
+
+    document.getElementById("resetProgressBtn").addEventListener("click", () => {
+      state.reviewIds = [];
+      state.knownIds = [];
+      state.quizCorrect = 0;
+      state.quizAnswered = 0;
+      state.shuffled = false;
+      document.getElementById("shuffleBtn").classList.remove("active");
+      state.orderMap = RAW_DATA.map((_, idx) => idx);
+      state.shuffledOptionsCache = {};
+      if (state.mode === "exam") {
+        resetExam();
+      }
+      render();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement.tagName === "INPUT") return;
+      if (state.mode === "exam" && state.examSubmitted) return;
+      if (e.key === "ArrowRight") goStep(1);
+      if (e.key === "ArrowLeft") goStep(-1);
+      if (e.key === " " && state.mode === "flashcards" && !state.revealed) {
+        e.preventDefault();
+        state.revealed = true;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
