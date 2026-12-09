@@ -18,6 +18,11 @@ const SECCIONES = [
     titulo: "Simulador de Proteína",
     src: "/simulador-proteina.html",
   },
+  {
+    id: "almacenamiento",
+    titulo: "Recibo y Almacenamiento",
+    src: "/practica-recibo-almacenamiento.html",
+  },
 ];
 
 export default function HomePage() {
