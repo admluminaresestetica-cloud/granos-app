@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cubicaje y Almacenamiento — Práctica de Recibo (Perito Clasificador de Granos)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #eab308;
+      --accent-hover: #ca8a04;
+      --accent-soft: rgba(234, 179, 8, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --err: #ef4444;
+      --err-soft: rgba(239, 68, 68, 0.14);
+      --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .brand h1 span { color: var(--accent); }
+
+    .brand p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--bg);
+      padding: 0.3rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+.nav-tab {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 0.55rem 1rem;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab:hover { color: var(--text); }
+
+    .nav-tab.active {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    main {
+      max-width: 1040px;
+      margin: 1.5rem auto;
+      padding: 0 1.5rem 3rem;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Controls bar */
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      align-items: end;
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    select:focus, input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    .toggle-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.8rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-pill span { font-size: 0.9rem; font-weight: 600; }
+
+    .toggle-pill input {
+      accent-color: var(--accent);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    /* Problem card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+    }
+
+.badge-info {
+      background: var(--info-soft);
+      color: var(--info);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .problem-statement {
+      font-size: 1.02rem;
+      margin-bottom: 1rem;
+    }
+
+    .datos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .dato-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dato-label { font-size: 0.76rem; color: var(--muted); }
+    .dato-val { font-size: 1rem; font-weight: 700; color: var(--text); }
+
+    /* Guided vs Direct answer */
+    .steps-box {
+      display: grid;
+      gap: 0.85rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .step-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .step-row { grid-template-columns: 1fr; }
+    }
+
+    .step-title { font-weight: 700; font-size: 0.93rem; color: var(--text); }
+    .step-hint { font-size: 0.82rem; color: var(--muted); margin-top: 0.15rem; }
+
+    .input-unit {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 190px;
+    }
+
+    .unit-tag {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 0.5rem;
+    }
+
+    button.btn {
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1.1rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #334155; }
+
+    .feedback {
+      margin-top: 1rem;
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok {
+      background: var(--ok-soft);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+    .feedback.err {
+      background: var(--err-soft);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    .feedback.info {
+      background: var(--info-soft);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .feedback h4 { font-size: 0.98rem; margin-bottom: 0.45rem; }
+    .feedback ul { margin-left: 1.2rem; font-size: 0.92rem; }
+    .feedback li { margin-bottom: 0.25rem; }
+
+    .formula-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+    }
+
+    .formula-strip h3 {
+      font-size: 0.95rem;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    .formula-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.7rem;
+      font-size: 0.88rem;
+    }
+
+    .formula-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+    }
+
+    .formula-chip strong { display: block; color: var(--text); margin-bottom: 0.15rem; }
+    .formula-chip code { color: var(--info); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; }
+
+    /* Theory section */
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .theory-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .theory-card h3 {
+      font-size: 1.05rem;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .theory-card p {
+      font-size: 0.91rem;
+      color: var(--text);
+      margin-bottom: 0.65rem;
+    }
+
+    .theory-card ul {
+      margin-left: 1.15rem;
+      font-size: 0.89rem;
+      color: var(--muted);
+    }
+
+    .theory-card li { margin-bottom: 0.35rem; }
+    .theory-card li strong { color: var(--text); }
+
+    .callout-exam {
+      background: var(--accent-soft);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.93rem;
+    }
+
+    .callout-exam strong { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Práctica de Recibo y Almacenamiento — <span>Perito Clasificador</span></h1>
+        <p>Entrenador de cubicaje, tonelaje y teoría de almacenamiento para examen</p>
+      </div>
+      <nav class="nav-tabs" aria-label="Secciones principales">
+        <button class="nav-tab active" data-tab="ejercicios" onclick="switchTab('ejercicios')">Ejercicios</button>
+        <button class="nav-tab" data-tab="teoria" onclick="switchTab('teoria')">Guía para el Examen</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- SECCIÓN 1: EJERCICIOS -->
+    <section id="sec-ejercicios" class="section active">
+      <div class="controls-panel">
+        <div class="control-group">
+          <label for="estructura-select">Tipo de estructura</label>
+          <select id="estructura-select" onchange="generarEjercicio()">
+            <option value="silo_plano">Silo cilíndrico de fondo plano</option>
+            <option value="silo_conico">Silo cilíndrico con fondo cónico</option>
+            <option value="celda_plana">Celda rectangular (altura uniforme)</option>
+            <option value="celda_monticulo">Celda rectangular con montículo</option>
+            <option value="aleatorio">Modo mixto (aleatorio)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="modo-select">Formato de práctica</label>
+          <select id="modo-select" onchange="renderInputs()">
+            <option value="paso_a_paso">Con explicación paso a paso</option>
+            <option value="directo">Sin paso a paso (solo ejercicio)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label>Ayudas de estudio</label>
+          <label class="toggle-pill">
+            <span>Mostrar fórmulas rápidas</span>
+            <input type="checkbox" id="toggle-formulas" checked onchange="toggleFormulas()" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="badge" id="badge-tipo">Silo cilíndrico de fondo plano</span>
+          <span class="badge badge-info" id="badge-racha">Racha: 0 aciertos</span>
+        </div>
+
+        <p class="problem-statement" id="enunciado"></p>
+        <div class="datos-grid" id="datos-grid"></div>
+
+        <div id="inputs-container"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="verificarRespuesta()">Verificar respuesta</button>
+          <button class="btn btn-secondary" onclick="mostrarSolucion()">Ver resolución</button>
+          <button class="btn btn-secondary" onclick="generarEjercicio()">Nuevo ejercicio</button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+      </div>
+
+      <div class="formula-strip" id="formula-strip">
+        <h3>Regla de oro del cubicaje: 1° Volumen (m³) &rarr; 2° Toneladas (con PH / 100)</h3>
+        <div class="formula-list">
+          <div class="formula-chip">
+            <strong>Silo cilíndrico (fondo plano)</strong>
+            <code>r = D / 2</code> &rarr; <code>V = 3,14 × r² × h</code>
+          </div>
+          <div class="formula-chip">
+            <strong>Silo con fondo cónico</strong>
+            <code>V_cil = 3,14 × r² × h_cil</code><br/>
+            <code>V_cono = (3,14 × r² × h_cono) / 3</code>
+          </div>
+          <div class="formula-chip">
+            <strong>Celda rectangular</strong>
+            <code>V = Largo × Ancho × h</code><br/>
+            <code>Con montículo: h = (h_pared + h_centro) / 2</code>
+          </div>
+          <div class="formula-chip">
+            <strong>Paso final: Toneladas</strong>
+            <code>Densidad = PH / 100</code><br/>
+            <code>Toneladas = Volumen (m³) × (PH / 100)</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: TEORÍA PARA EXAMEN -->
+    <section id="sec-teoria" class="section">
+      <div class="callout-exam">
+        <strong>Enfoque de examen (Práctica de Recibo y Almacenamiento):</strong> No alcanza con saber la fórmula. El tribunal suele evaluar qué estructura conviene según el grano y el tiempo de guarda, cómo se evita el deterioro físico/biológico y qué riesgos operativos existen en planta o acopio.
+      </div>
+
+      <div class="theory-grid">
+        <div class="theory-card">
+          <h3>1. Silos cilíndricos (chapa / hormigón)</h3>
+          <p>Estructuras verticales cerradas, ideales para un control más ordenado del granel y sistemas de aireación/termometría.</p>
+          <ul>
+            <li><strong>Fondo plano:</strong> Mayor capacidad útil por metro de altura; requiere vaciado mecánico (barredora/sinfín) o tolva residual.</li>
+            <li><strong>Fondo cónico:</strong> Facilita la descarga por gravedad sin residuo en el fondo; útil para movimientos más dinámicos o silos pulmón/pulmón de carga.</li>
+            <li><strong>Ventaja clave:</strong> Menor superficie expuesta relativa y mejor estanqueidad frente a humedad exterior y roedores que una celda abierta.</li>
+          </ul>
+        </div>
+
+        <div class="theory-card">
+          <h3>2. Celdas rectangulares (parabólicas / tinglados)</h3>
+          <p>Estructuras de gran capacidad horizontal usadas frecuentemente para acopios voluminosos en campaña.</p>
+          <ul>
+            <li><strong>Carga y montículo:</strong> Al descargarse desde el centro o cinta superior, el grano adopta su ángulo de reposo formando cumbrera/montículo.</li>
+            <li><strong>Cálculo de cubicaje:</strong> Se promedia la altura de pared y la del centro antes de multiplicar por largo y ancho.</li>
+            <li><strong>Atención operativa:</strong> Mayor superficie superior y mayor riesgo de segregación de finos/partidos y condensación si no hay buen manejo de aireación.</li>
+          </ul>
+        </div>
+
+        <div class="theory-card">
+          <h3>3. Conservación: humedad, temperatura y aireación</h3>
+          <p>El grano es un material vivo (respira): humedad y temperatura altas aceleran hongos, micotoxinas e insectos.</p>
+          <ul>
+            <li><strong>Termometría:</strong> Monitorea puntos calientes ("focos") dentro de la masa de grano antes de que el daño avance.</li>
+            <li><strong>Aireación:</strong> Sirve para <strong>enfriar y emparejar temperaturas</strong>, no para secar granos húmedos de cosecha (secar requiere secadora).</li>
+            <li><strong>Humedad de recibo/guarda:</strong> Recibir grano húmedo sin segregar o secar rápido dispara fermentación, calentamiento y pérdida de calidad comercial.</li>
+          </ul>
+        </div>
+
+        <div class="theory-card">
+          <h3>4. Equipos de movimiento y riesgos en planta</h3>
+          <p>Cada equipo cumple una función y tiene un impacto directo sobre la integridad del grano y la seguridad.</p>
+          <ul>
+            <li><strong>Norias (elevadores a cangilones):</strong> Elevación vertical; atención a golpes, rotura de granos (especialmente maíz/soja) y arrastre de polvo.</li>
+            <li><strong>Cintas transportadoras:</strong> Transporte horizontal o inclinado; cuidar puntos de transferencia y caídas libres altas que generan partidos y segregación.</li>
+            <li><strong>Seguridad crítica:</strong> El polvo en suspensión en silos, norias y túneles implica riesgo de <strong>explosión de polvo</strong> y atmósfera peligrosa/espacios confinados.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const PI = 3.14;
+    let currentProblem = null;
+    let racha = 0;
+
+    const GRANOS = [
+      { nombre: "Trigo pan", phMin: 76, phMax: 83 },
+      { nombre: "Maíz", phMin: 72, phMax: 78 },
+      { nombre: "Cebada cervecera", phMin: 63, phMax: 70 },
+      { nombre: "Sorgo granífero", phMin: 73, phMax: 79 },
+      { nombre: "Girasol", phMin: 38, phMax: 45 }
+    ];
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function fmtNum(n, dec = 2) {
+      if (!Number.isFinite(n)) return "";
+      const rounded = Number(n.toFixed(dec));
+      return rounded.toLocaleString("es-AR", { minimumFractionDigits: 0, maximumFractionDigits: dec });
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      document.getElementById("sec-ejercicios").classList.toggle("active", tab === "ejercicios");
+      document.getElementById("sec-teoria").classList.toggle("active", tab === "teoria");
+    }
+
+    function toggleFormulas() {
+      const checked = document.getElementById("toggle-formulas").checked;
+      document.getElementById("formula-strip").style.display = checked ? "block" : "none";
+    }
+
+    function generarEjercicio() {
+      let tipo = document.getElementById("estructura-select").value;
+      if (tipo === "aleatorio") {
+        tipo = pick(["silo_plano", "silo_conico", "celda_plana", "celda_monticulo"]);
+      }
+
+      const grano = pick(GRANOS);
+      const ph = randInt(grano.phMin, grano.phMax);
+      const factorPh = Number((ph / 100).toFixed(2));
+
+      let prob = { tipo, grano: grano.nombre, ph, factorPh, datos: [], steps: [], toneladas: 0, volumen: 0 };
+
+      if (tipo === "silo_plano") {
+        const d = randInt(6, 14);
+        const h = randInt(6, 14);
+        const r = d / 2;
+        const r2 = r * r;
+        const vol = Number((PI * r2 * h).toFixed(2));
+        const ton = Number((vol * factorPh).toFixed(2));
+
+        prob.badge = "Silo cilíndrico de fondo plano";
+        prob.enunciado = `Tenés un silo cilíndrico de fondo plano cargado con ${grano.nombre.toLowerCase()} hasta una altura de ${h} m.`;
+        prob.datos = [
+          { label: "Diámetro (D)", val: `${d} m` },
+          { label: "Altura de grano (h)", val: `${h} m` },
+          { label: "Peso Hectolítrico (PH)", val: `${ph} kg/hl` }
+        ];
+        prob.volumen = vol;
+        prob.toneladas = ton;
+        prob.steps = [
+          {
+            id: "radio",
+            title: "1. Radio del silo (r)",
+            hint: `Diámetro dividido 2 (${d} / 2)`,
+            unit: "m",
+            answer: r,
+            expl: `Radio = ${d} / 2 = ${fmtNum(r)} m`
+          },
+          {
+            id: "vol",
+            title: "2. Volumen del cilindro (V)",
+            hint: `3,14 × r² × h`,
+            unit: "m³",
+            answer: vol,
+            expl: `3,14 × (${fmtNum(r)}²) × ${h} = 3,14 × ${fmtNum(r2)} × ${h} = ${fmtNum(vol)} m³`
+          },
+          {
+            id: "ton",
+            title: "3. Toneladas totales",
+            hint: `Volumen × (PH / 100) donde PH/100 = ${fmtNum(factorPh)}`,
+            unit: "t",
+            answer: ton,
+            expl: `${fmtNum(vol)} m³ × (${ph} / 100) = ${fmtNum(vol)} × ${fmtNum(factorPh)} = ${fmtNum(ton)} t`
+          }
+        ];
+      } else if (tipo === "silo_conico") {
+        const d = pick([6, 8, 10, 12]);
+        const hCil = randInt(5, 10);
+        const hCono = randInt(2, 5);
+        const r = d / 2;
+        const r2 = r * r;
+        const volCil = Number((PI * r2 * hCil).toFixed(2));
+        const volCono = Number(((PI * r2 * hCono) / 3).toFixed(2));
+        const volTotal = Number((volCil + volCono).toFixed(2));
+        const ton = Number((volTotal * factorPh).toFixed(2));
+
+        prob.badge = "Silo cilíndrico con fondo cónico";
+        prob.enunciado = `Tenés un silo con sección cilíndrica y fondo cónico lleno de ${grano.nombre.toLowerCase()}. Calculá el volumen total y las toneladas.`;
+        prob.datos = [
+          { label: "Diámetro (D)", val: `${d} m` },
+          { label: "Altura cilindro (h_cil)", val: `${hCil} m` },
+          { label: "Altura cono (h_cono)", val: `${hCono} m` },
+          { label: "Peso Hectolítrico (PH)", val: `${ph} kg/hl` }
+        ];
+        prob.volumen = volTotal;
+        prob.toneladas = ton;
+        prob.steps = [
+          {
+            id: "vol_cil",
+            title: "1. Volumen cilíndrico (V_cil)",
+            hint: `r = ${d/2} m → 3,14 × r² × ${hCil}`,
+            unit: "m³",
+            answer: volCil,
+            expl: `3,14 × (${fmtNum(r)}²) × ${hCil} = ${fmtNum(volCil)} m³`
+          },
+          {
+            id: "vol_cono",
+            title: "2. Volumen del cono (V_cono)",
+            hint: `(3,14 × r² × ${hCono}) / 3`,
+            unit: "m³",
+            answer: volCono,
+            expl: `(3,14 × ${fmtNum(r2)} × ${hCono}) / 3 = ${fmtNum(volCono)} m³`
+          },
+          {
+            id: "vol_tot",
+            title: "3. Volumen total (V_cil + V_cono)",
+            hint: `Sumá ambos volúmenes en m³`,
+            unit: "m³",
+            answer: volTotal,
+            expl: `${fmtNum(volCil)} + ${fmtNum(volCono)} = ${fmtNum(volTotal)} m³`
+          },
+          {
+            id: "ton",
+            title: "4. Toneladas totales",
+            hint: `Volumen total × (${ph} / 100 = ${fmtNum(factorPh)})`,
+            unit: "t",
+            answer: ton,
+            expl: `${fmtNum(volTotal)} × ${fmtNum(factorPh)} = ${fmtNum(ton)} t`
+          }
+        ];
+      } else if (tipo === "celda_plana") {
+        const largo = randInt(15, 35);
+        const ancho = randInt(8, 16);
+        const h = randInt(3, 7);
+        const vol = largo * ancho * h;
+        const ton = Number((vol * factorPh).toFixed(2));
+        prob.badge = "Celda rectangular (altura uniforme)";
+        prob.enunciado = `Tenés una celda rectangular cargada con ${grano.nombre.toLowerCase()} a una altura pareja de ${h} m.`;
+        prob.datos = [
+          { label: "Largo (L)", val: `${largo} m` },
+          { label: "Ancho (A)", val: `${ancho} m` },
+          { label: "Altura (h)", val: `${h} m` },
+          { label: "Peso Hectolítrico (PH)", val: `${ph} kg/hl` }
+        ];
+        prob.volumen = vol;
+        prob.toneladas = ton;
+        prob.steps = [
+          {
+            id: "vol",
+            title: "1. Volumen de la celda (V)",
+            hint: `Largo × Ancho × Altura (${largo} × ${ancho} × ${h})`,
+            unit: "m³",
+            answer: vol,
+            expl: `${largo} × ${ancho} × ${h} = ${fmtNum(vol)} m³`
+          },
+          {
+            id: "ton",
+            title: "2. Toneladas totales",
+            hint: `Volumen × (${ph} / 100 = ${fmtNum(factorPh)})`,
+            unit: "t",
+            answer: ton,
+            expl: `${fmtNum(vol)} × ${fmtNum(factorPh)} = ${fmtNum(ton)} t`
+          }
+        ];
+      } else {
+        const largo = randInt(18, 35);
+        const ancho = randInt(8, 16);
+        const hPared = randInt(2, 5);
+        const hCentro = hPared + randInt(2, 4);
+        const hProm = Number(((hPared + hCentro) / 2).toFixed(2));
+        const vol = Number((largo * ancho * hProm).toFixed(2));
+        const ton = Number((vol * factorPh).toFixed(2));
+
+        prob.badge = "Celda rectangular con montículo";
+        prob.enunciado = `Tenés una celda rectangular cargada con ${grano.nombre.toLowerCase()}, formando montículo en el centro.`;
+        prob.datos = [
+          { label: "Largo (L)", val: `${largo} m` },
+          { label: "Ancho (A)", val: `${ancho} m` },
+          { label: "Altura pared", val: `${hPared} m` },
+          { label: "Altura centro", val: `${hCentro} m` },
+          { label: "Peso Hectolítrico (PH)", val: `${ph} kg/hl` }
+        ];
+        prob.volumen = vol;
+        prob.toneladas = ton;
+        prob.steps = [
+          {
+            id: "h_prom",
+            title: "1. Altura promedio (h_prom)",
+            hint: `(Altura pared + Altura centro) / 2 → (${hPared} + ${hCentro}) / 2`,
+            unit: "m",
+            answer: hProm,
+            expl: `(${hPared} + ${hCentro}) / 2 = ${fmtNum(hProm)} m`
+          },
+          {
+            id: "vol",
+            title: "2. Volumen de la celda (V)",
+            hint: `Largo × Ancho × h_prom`,
+            unit: "m³",
+            answer: vol,
+            expl: `${largo} × ${ancho} × ${fmtNum(hProm)} = ${fmtNum(vol)} m³`
+          },
+          {
+            id: "ton",
+            title: "3. Toneladas totales",
+            hint: `Volumen × (${ph} / 100 = ${fmtNum(factorPh)})`,
+            unit: "t",
+            answer: ton,
+            expl: `${fmtNum(vol)} × ${fmtNum(factorPh)} = ${fmtNum(ton)} t`
+          }
+        ];
+      }
+
+      currentProblem = prob;
+      document.getElementById("badge-tipo").textContent = prob.badge;
+      document.getElementById("enunciado").textContent = prob.enunciado;
+      document.getElementById("datos-grid").innerHTML = prob.datos
+        .map(d => `<div class="dato-item"><span class="dato-label">${d.label}</span><span class="dato-val">${d.val}</span></div>`)
+        .join("");
+
+      const fb = document.getElementById("feedback");
+      fb.className = "feedback";
+      fb.innerHTML = "";
+
+      renderInputs();
+    }
+
+    function renderInputs() {
+      if (!currentProblem) return;
+      const modo = document.getElementById("modo-select").value;
+      const container = document.getElementById("inputs-container");
+
+      if (modo === "paso_a_paso") {
+        container.innerHTML = `<div class="steps-box">${currentProblem.steps.map((s, idx) => `
+          <div class="step-row">
+            <div>
+              <div class="step-title">${s.title}</div>
+              <div class="step-hint">${s.hint}</div>
+            </div>
+            <div class="input-unit">
+              <input type="number" step="any" id="step-input-${idx}" placeholder="Ingresá valor" />
+              <span class="unit-tag">${s.unit}</span>
+            </div>
+          </div>
+        `).join("")}</div>`;
+      } else {
+        container.innerHTML = `<div class="steps-box">
+          <div class="step-row">
+            <div>
+              <div class="step-title">Toneladas finales del lote</div>
+              <div class="step-hint">Calculá el volumen en m³ y multiplicalo por (PH / 100). Tolerancia del 1% por redondeos.</div>
+            </div>
+            <div class="input-unit">
+              <input type="number" step="any" id="direct-input" placeholder="Toneladas" />
+              <span class="unit-tag">t</span>
+            </div>
+          </div>
+        </div>`;
+      }
+    }
+
+    function parseDecimal(val) {
+      if (val === "" || val === null || val === undefined) return NaN;
+      return Number(String(val).replace(",", "."));
+    }
+
+    function dentroTolerancia(userVal, expectedVal) {
+      if (!Number.isFinite(userVal)) return false;
+      const tol = Math.max(0.15, Math.abs(expectedVal) * 0.015);
+      return Math.abs(userVal - expectedVal) <= tol;
+    }
+
+    function verificarRespuesta() {
+      if (!currentProblem) return;
+      const modo = document.getElementById("modo-select").value;
+      const fb = document.getElementById("feedback");
+
+      if (modo === "paso_a_paso") {
+        let allOk = true;
+        const items = currentProblem.steps.map((s, idx) => {
+          const raw = document.getElementById(`step-input-${idx}`).value;
+          const num = parseDecimal(raw);
+          const ok = dentroTolerancia(num, s.answer);
+          if (!ok) allOk = false;
+          return `<li><strong>${s.title}:</strong> ${ok ? "✔ Correcto" : `✘ Tu valor: ${raw || "—"} | Esperado: ${fmtNum(s.answer)} ${s.unit}`} — <em>${s.expl}</em></li>`;
+        });
+
+        if (allOk) {
+          racha += 1;
+          fb.className = "feedback show ok";
+          fb.innerHTML = `<h4>¡Excelente! Completaste todos los pasos correctamente.</h4><ul>${items.join("")}</ul>`;
+        } else {
+          racha = 0;
+          fb.className = "feedback show err";
+          fb.innerHTML = `<h4>Revisemos los pasos:</h4><ul>${items.join("")}</ul>`;
+        }
+      } else {
+        const raw = document.getElementById("direct-input").value;
+        const num = parseDecimal(raw);
+        const ok = dentroTolerancia(num, currentProblem.toneladas);
+        if (ok) {
+          racha += 1;
+          fb.className = "feedback show ok";
+          fb.innerHTML = `<h4>¡Muy bien! Resultado dentro de la tolerancia (${fmtNum(currentProblem.toneladas)} t).</h4><p>Volumen calculado: <strong>${fmtNum(currentProblem.volumen)} m³</strong> × (${currentProblem.ph}/100 = <strong>${fmtNum(currentProblem.factorPh)}</strong>) = <strong>${fmtNum(currentProblem.toneladas)} t</strong>.</p>`;
+        } else {
+          racha = 0;
+          fb.className = "feedback show err";
+          fb.innerHTML = `<h4>No coincide con el resultado esperado (${fmtNum(currentProblem.toneladas)} t).</h4><p>Tu ingreso: <strong>${raw || "—"} t</strong>. Tocá <em>"Ver resolución"</em> si querés ver el desglose completo.</p>`;
+        }
+      }
+
+      document.getElementById("badge-racha").textContent = `Racha: ${racha} ${racha === 1 ? "acierto" : "aciertos"}`;
+    }
+
+    function mostrarSolucion() {
+      if (!currentProblem) return;
+      const fb = document.getElementById("feedback");
+      const lines = currentProblem.steps.map(s => `<li><strong>${s.title}:</strong> ${s.expl}</li>`).join("");
+      fb.className = "feedback show info";
+      fb.innerHTML = `<h4>Resolución completa (${currentProblem.badge} — ${currentProblem.grano})</h4><ul>${lines}</ul>`;
+    }
+
+    generarEjercicio();
+  </script>
+</body>
+</html>
