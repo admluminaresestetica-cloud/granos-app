@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulador Perito Clasificador de Granos — Proteína SSS y Tal Cual</title>
+  <title>Simulador Perito Clasificador de Granos — Proteína y MG (SSS / TC)</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -38,7 +38,7 @@
     }
 
     .container {
-      max-width: 820px;
+      max-width: 840px;
       margin: 0 auto;
     }
 
@@ -84,6 +84,29 @@
       padding: 24px;
       border-radius: 0 0 12px 12px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .top-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
     }
 
     .controls-bar {
@@ -134,13 +157,44 @@
       background: #f3f4f6;
     }
 
+    .formulas-ref {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+
+    .formulas-ref summary {
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .formulas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .formula-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.86rem;
+    }
+
     .lab-ticket {
       background: #fffbeb;
       border: 1px solid #fcd34d;
       border-left: 5px solid var(--accent);
       border-radius: 10px;
       padding: 18px 20px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .lab-header {
@@ -197,7 +251,7 @@
     }
 
     .step {
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       padding: 16px 18px;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -219,14 +273,14 @@
     }
 
     input[type="number"] {
-      width: 130px;
+      width: 140px;
       padding: 8px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       font-size: 1rem;
     }
 
-    /* Formula Builder */
+    /* Formula Builder (Modo Clásico) */
     .blocks-pool {
       display: flex;
       flex-wrap: wrap;
@@ -345,7 +399,7 @@
 
     .actions {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       margin-top: 20px;
       flex-wrap: wrap;
     }
@@ -386,14 +440,18 @@
       color: var(--muted);
       margin-top: 6px;
     }
+
+    .hidden {
+      display: none;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div>
-        <h1>Simulador: Proteína SSS vs. Tal Cual</h1>
-        <p>Entrenamiento de fórmulas y liquidación comercial — Perito Clasificador de Granos</p>
+        <h1>Simulador: Proteína y MG — SSS vs. Tal Cual (TC)</h1>
+        <p>Perito Clasificador de Granos — Práctica directa estilo instituto y modo completo</p>
       </div>
       <div class="stats">
         <div class="stat-badge">Aciertos: <span id="score">0</span></div>
@@ -402,110 +460,199 @@
     </header>
 
     <div class="card">
-      <div class="controls-bar">
-        <div class="mode-group">
-          <label for="modeSelect"><strong>Modo de práctica:</strong></label>
-          <select id="modeSelect" onchange="newExercise()">
-            <option value="RANDOM">Aleatorio (ambos sentidos)</option>
-            <option value="SSS_TO_TC">De SSS (Base Seca) → Tal Cual</option>
-            <option value="TC_TO_SSS">De Tal Cual → SSS (Base Seca)</option>
-          </select>
-        </div>
-        <button class="secondary-btn" onclick="newExercise()">Nuevo ejercicio ↻</button>
+      <!-- Selector de metodología -->
+      <div class="top-tabs">
+        <button class="tab-btn active" id="tabInstituto" onclick="switchTab('INSTITUTO')">
+          Modo Instituto (Directo PROT / MG)
+        </button>
+        <button class="tab-btn" id="tabClasico" onclick="switchTab('CLASICO')">
+          Modo Archivo Original (SS + Fórmula + Ajuste)
+        </button>
       </div>
 
-      <!-- Boletín de Laboratorio -->
-      <div class="lab-ticket">
-        <div class="lab-header">
-          <span class="crop-tag" id="cropLabel">SOJA</span>
-          <span class="direction-tag" id="taskLabel">Convertir de SSS (Base Seca) a Tal Cual</span>
-        </div>
-        <p id="problemText" style="margin: 6px 0 0; font-size: 0.95rem;"></p>
-        <div class="lab-grid">
-          <div class="lab-item">
-            <span id="givenProtTitle">Proteína Laboratorio (SSS)</span>
-            <strong id="givenProtVal">38.5 %</strong>
+      <!-- Acordeón de fórmulas de referencia -->
+      <details class="formulas-ref" open>
+        <summary>Fórmulas de referencia (Proteína y Materia Grasa)</summary>
+        <div class="formulas-grid">
+          <div class="formula-card">
+            <strong>PROT SSS</strong> = (PROT × 100) / (100 - HUMEDAD)<br />
+            <strong>PROT TC</strong> = (PROT × (100 - HUMEDAD)) / 100
           </div>
-          <div class="lab-item">
-            <span>Humedad</span>
-            <strong id="humidityVal">13.5 %</strong>
-          </div>
-          <div class="lab-item">
-            <span id="baseTitle">Base Comercial (Tal Cual)</span>
-            <strong id="baseVal">34.0 %</strong>
-          </div>
-          <div class="lab-item">
-            <span>Bonif. / Rebaja</span>
-            <strong id="rateVal">1.0 % por punto</strong>
+          <div class="formula-card">
+            <strong>MG SSS</strong> = (MG × 100) / (100 - HUMEDAD)<br />
+            <strong>MG TC</strong> = (MG × (100 - HUMEDAD)) / 100
           </div>
         </div>
-      </div>
+      </details>
 
-      <!-- Paso 1 -->
-      <div class="step">
-        <p class="step-title">Paso 1: Calculá la Sustancia Seca (SS = 100 - % Humedad)</p>
-        <div class="input-row">
-          <label for="ssInput">Sustancia Seca (%):</label>
-          <input type="number" id="ssInput" step="0.01" placeholder="Ej: 86.5" />
-        </div>
-      </div>
+      <!-- ========================================================= -->
+      <!-- MODO INSTITUTO (DIRECTO, SIN PASOS EXTRA NI BONIFICACIÓN) -->
+      <!-- ========================================================= -->
+      <div id="panelInstituto">
+        <div class="controls-bar">
+          <div class="mode-group">
+            <label for="instModeSelect"><strong>Tipo de pasaje:</strong></label>
+            <select id="instModeSelect" onchange="newInstitutoExercise()">
+              <option value="RANDOM">Aleatorio (SSS → TC y TC → SSS)</option>
+              <option value="SSS_TO_TC">Pasar de SSS a Tal Cual (TC)</option>
+              <option value="TC_TO_SSS">Pasar de Tal Cual (TC) a SSS</option>
+            </select>
 
-      <!-- Paso 2 -->
-      <div class="step">
-        <p class="step-title">Paso 2: Armá la fórmula correcta según lo que pide el ejercicio</p>
-        <p class="helper-note">Hacé clic en un casillero de la fracción para seleccionarlo y luego tocá el bloque que va en ese lugar (o tocá un casillero lleno para vaciarlo).</p>
-        
-        <div class="blocks-pool">
-          <div class="block-chip" onclick="placeBlock('PROT')">Proteína (dato)</div>
-          <div class="block-chip" onclick="placeBlock('SS')">Sustancia Seca (100 - H%)</div>
-          <div class="block-chip" onclick="placeBlock('100')">100</div>
+            <label for="instVarSelect" style="margin-left: 6px;"><strong>Variable:</strong></label>
+            <select id="instVarSelect" onchange="newInstitutoExercise()">
+              <option value="BOTH">Proteína y MG</option>
+              <option value="PROT">Solo Proteína (PROT)</option>
+              <option value="MG">Solo Materia Grasa (MG)</option>
+            </select>
+          </div>
+          <button class="secondary-btn" onclick="newInstitutoExercise()">Nuevo ejercicio ↻</button>
         </div>
 
-        <div class="formula-box">
-          <div class="formula-lhs" id="formulaLhs">Proteína Tal Cual =</div>
-          <div class="fraction">
-            <div class="numerator">
-              <div class="slot active" id="slotNum1" onclick="selectSlot('Num1')">Numerador 1</div>
-              <span>×</span>
-              <div class="slot" id="slotNum2" onclick="selectSlot('Num2')">Numerador 2</div>
+        <div class="lab-ticket">
+          <div class="lab-header">
+            <span class="crop-tag" id="instVarBadge">PROTEÍNA</span>
+            <span class="direction-tag" id="instDirLabel">Pasar de SSS a Tal Cual (TC)</span>
+          </div>
+          <p id="instProblemText" style="margin: 6px 0 0; font-size: 0.96rem;"></p>
+          <div class="lab-grid">
+            <div class="lab-item">
+              <span id="instGivenTitle">Dato dado</span>
+              <strong id="instGivenVal">10 %</strong>
             </div>
-            <div class="fraction-bar"></div>
-            <div class="denominator">
-              <div class="slot" id="slotDen" onclick="selectSlot('Den')">Denominador</div>
+            <div class="lab-item">
+              <span>Humedad</span>
+              <strong id="instHumVal">12 %</strong>
+            </div>
+            <div class="lab-item">
+              <span>Fórmula a aplicar</span>
+              <strong id="instFormulaName" style="font-size: 1rem;">PROT TC</strong>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Paso 3 -->
-      <div class="step">
-        <p class="step-title">Paso 3: Resultado convertido y ajuste comercial</p>
-        <div class="input-row">
-          <label for="resultInput" id="resultLabel">Proteína Tal Cual (%):</label>
-          <input type="number" id="resultInput" step="0.01" placeholder="Ej: 33.30" />
+        <div class="step">
+          <p class="step-title">Ingresá el resultado directo</p>
+          <p class="helper-note">Podés responder con 1 o 2 decimales (ej: 8.8 o 6.66).</p>
+          <div class="input-row">
+            <label for="instAnswerInput" id="instAnswerLabel"><strong>Resultado:</strong></label>
+            <input type="number" id="instAnswerInput" step="0.01" placeholder="Ej: 8.8" onkeydown="if(event.key==='Enter') checkInstituto()" />
+          </div>
         </div>
 
-        <div class="radio-group">
-          <label class="radio-option">
-            <input type="radio" name="adjType" value="BONIF" /> Bonificación (supera base)
-          </label>
-          <label class="radio-option">
-            <input type="radio" name="adjType" value="REBAJA" /> Rebaja (debajo de base)
-          </label>
-          <label class="radio-option">
-            <input type="radio" name="adjType" value="NEUTRO" /> Sin ajuste (igual a base)
-          </label>
-        </div>
-
-        <div class="input-row" style="margin-top: 12px;">
-          <label for="adjValInput">Porcentaje de bonificación/rebaja (%):</label>
-          <input type="number" id="adjValInput" step="0.01" placeholder="Ej: 0.70" />
+        <div class="actions">
+          <button class="primary-btn" onclick="checkInstituto()">Comprobar ✓</button>
+          <button class="secondary-btn" onclick="loadSheetExample(1)">Ej. 1 (PROT TC: 10% / 12%)</button>
+          <button class="secondary-btn" onclick="loadSheetExample(2)">Ej. 2 (MG TC: 15% / 20%)</button>
+          <button class="secondary-btn" onclick="loadSheetExample(3)">Ej. 3 (PROT SSS: 6% / 10%)</button>
+          <button class="secondary-btn" onclick="loadSheetExample(4)">Ej. 4 (MG SSS: 16% / 25%)</button>
         </div>
       </div>
 
-      <div class="actions">
-        <button class="primary-btn" onclick="checkAnswer()">Comprobar ejercicio ✓</button>
-        <button class="secondary-btn" onclick="loadExample()">Cargar ejemplo clásico (Soja 38,5% SSS)</button>
+      <!-- ========================================================= -->
+      <!-- MODO CLÁSICO (EL QUE YA TENÍAS ARMADO EN TU ARCHIVO)       -->
+      <!-- ========================================================= -->
+      <div id="panelClasico" class="hidden">
+        <div class="controls-bar">
+          <div class="mode-group">
+            <label for="modeSelect"><strong>Modo de práctica:</strong></label>
+            <select id="modeSelect" onchange="newClasicoExercise()">
+              <option value="RANDOM">Aleatorio (ambos sentidos)</option>
+              <option value="SSS_TO_TC">De SSS (Base Seca) → Tal Cual</option>
+              <option value="TC_TO_SSS">De Tal Cual → SSS (Base Seca)</option>
+            </select>
+          </div>
+          <button class="secondary-btn" onclick="newClasicoExercise()">Nuevo ejercicio ↻</button>
+        </div>
+
+        <div class="lab-ticket">
+          <div class="lab-header">
+            <span class="crop-tag" id="cropLabel">SOJA</span>
+            <span class="direction-tag" id="taskLabel">Convertir de SSS (Base Seca) a Tal Cual</span>
+          </div>
+          <p id="problemText" style="margin: 6px 0 0; font-size: 0.95rem;"></p>
+          <div class="lab-grid">
+            <div class="lab-item">
+              <span id="givenProtTitle">Proteína Laboratorio (SSS)</span>
+              <strong id="givenProtVal">38.50 %</strong>
+            </div>
+            <div class="lab-item">
+              <span>Humedad</span>
+              <strong id="humidityVal">13.5 %</strong>
+            </div>
+            <div class="lab-item">
+              <span id="baseTitle">Base Comercial (Tal Cual)</span>
+              <strong id="baseVal">34.0 %</strong>
+            </div>
+            <div class="lab-item">
+              <span>Bonif. / Rebaja</span>
+              <strong id="rateVal">1.0 % por punto</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <p class="step-title">Paso 1: Calculá la Sustancia Seca (SS = 100 - % Humedad)</p>
+          <div class="input-row">
+            <label for="ssInput">Sustancia Seca (%):</label>
+            <input type="number" id="ssInput" step="0.01" placeholder="Ej: 86.5" />
+          </div>
+        </div>
+
+        <div class="step">
+          <p class="step-title">Paso 2: Armá la fórmula correcta según lo que pide el ejercicio</p>
+          <p class="helper-note">Hacé clic en un casillero de la fracción para seleccionarlo y luego tocá el bloque que va en ese lugar (o tocá un casillero lleno para vaciarlo).</p>
+
+          <div class="blocks-pool">
+            <div class="block-chip" onclick="placeBlock('PROT')">Proteína (dato)</div>
+            <div class="block-chip" onclick="placeBlock('SS')">Sustancia Seca (100 - H%)</div>
+            <div class="block-chip" onclick="placeBlock('100')">100</div>
+          </div>
+
+          <div class="formula-box">
+            <div class="formula-lhs" id="formulaLhs">Proteína Tal Cual =</div>
+            <div class="fraction">
+              <div class="numerator">
+                <div class="slot active" id="slotNum1" onclick="selectSlot('Num1')">Numerador 1</div>
+                <span>×</span>
+                <div class="slot" id="slotNum2" onclick="selectSlot('Num2')">Numerador 2</div>
+              </div>
+              <div class="fraction-bar"></div>
+              <div class="denominator">
+                <div class="slot" id="slotDen" onclick="selectSlot('Den')">Denominador</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <p class="step-title">Paso 3: Resultado convertido y ajuste comercial</p>
+          <div class="input-row">
+            <label for="resultInput" id="resultLabel">Proteína Tal Cual (%):</label>
+            <input type="number" id="resultInput" step="0.01" placeholder="Ej: 33.30" />
+          </div>
+
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="adjType" value="BONIF" /> Bonificación (supera base)
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="adjType" value="REBAJA" /> Rebaja (debajo de base)
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="adjType" value="NEUTRO" /> Sin ajuste (igual a base)
+            </label>
+          </div>
+
+          <div class="input-row" style="margin-top: 12px;">
+            <label for="adjValInput">Porcentaje de bonificación/rebaja (%):</label>
+            <input type="number" id="adjValInput" step="0.01" placeholder="Ej: 0.70" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary-btn" onclick="checkClasicoAnswer()">Comprobar ejercicio ✓</button>
+          <button class="secondary-btn" onclick="loadClasicoExample()">Cargar ejemplo clásico (Soja 38,5% SSS)</button>
+        </div>
       </div>
 
       <div id="feedbackBox" class="feedback"></div>
@@ -513,22 +660,171 @@
   </div>
 
   <script>
+    let activeTab = "INSTITUTO";
+    let score = 0;
+    let streak = 0;
+
+    // --- Estado Modo Instituto ---
+    let currentInst = null;
+
+    // --- Estado Modo Clásico ---
     const BLOCK_LABELS = {
       PROT: "Proteína (dato)",
       SS: "Sustancia Seca (100 - H%)",
       "100": "100"
     };
-
     let currentProblem = null;
     let activeSlot = "Num1";
     let slots = { Num1: null, Num2: null, Den: null };
-    let score = 0;
-    let streak = 0;
 
     function round2(num) {
       return Math.round((num + Number.EPSILON) * 100) / 100;
     }
 
+    function fmtNum(num) {
+      return Number.isInteger(round2(num)) ? String(round2(num)) : round2(num).toFixed(2).replace(/\.?0+$/, "");
+    }
+
+    function hideFeedback() {
+      const fb = document.getElementById("feedbackBox");
+      fb.className = "feedback";
+      fb.style.display = "none";
+    }
+
+    function updateStats(isCorrect) {
+      if (isCorrect) {
+        score++;
+        streak++;
+      } else {
+        streak = 0;
+      }
+      document.getElementById("score").textContent = score;
+      document.getElementById("streak").textContent = streak;
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      hideFeedback();
+      document.getElementById("tabInstituto").classList.toggle("active", tab === "INSTITUTO");
+      document.getElementById("tabClasico").classList.toggle("active", tab === "CLASICO");
+      document.getElementById("panelInstituto").classList.toggle("hidden", tab !== "INSTITUTO");
+      document.getElementById("panelClasico").classList.toggle("hidden", tab !== "CLASICO");
+
+      if (tab === "INSTITUTO" && !currentInst) {
+        loadSheetExample(1);
+      } else if (tab === "CLASICO" && !currentProblem) {
+        loadClasicoExample();
+      }
+    }
+
+    // =========================================================
+    // LÓGICA MODO INSTITUTO (DIRECTO PROT / MG)
+    // =========================================================
+    function renderInstitutoProblem(p) {
+      currentInst = p;
+      hideFeedback();
+      document.getElementById("instAnswerInput").value = "";
+      document.getElementById("instAnswerInput").focus();
+
+      const varFull = p.variable === "PROT" ? "Proteína" : "Materia grasa";
+      const varCode = p.variable;
+
+      document.getElementById("instVarBadge").textContent = p.variable === "PROT" ? "PROTEÍNA (PROT)" : "MATERIA GRASA (MG)";
+      document.getElementById("instHumVal").textContent = `${fmtNum(p.humidity)}%`;
+
+      if (p.direction === "SSS_TO_TC") {
+        document.getElementById("instDirLabel").textContent = "Pasar de SSS a Tal Cual (TC)";
+        document.getElementById("instGivenTitle").textContent = `${varFull} (SSS)`;
+        document.getElementById("instGivenVal").textContent = `${fmtNum(p.value)}%`;
+        document.getElementById("instFormulaName").textContent = `${varCode} TC`;
+        document.getElementById("instAnswerLabel").innerHTML = `<strong>${varCode} TC (%):</strong>`;
+        document.getElementById("instProblemText").textContent =
+          `Pasar sobre sustancia seca (SSS) a Tal cual (TC) — Datos: ${varFull} = ${fmtNum(p.value)}% / humedad = ${fmtNum(p.humidity)}%`;
+      } else {
+        document.getElementById("instDirLabel").textContent = "Pasar de Tal Cual (TC) a SSS";
+        document.getElementById("instGivenTitle").textContent = `${varFull} (TC)`;
+        document.getElementById("instGivenVal").textContent = `${fmtNum(p.value)}%`;
+        document.getElementById("instFormulaName").textContent = `${varCode} SSS`;
+        document.getElementById("instAnswerLabel").innerHTML = `<strong>${varCode} SSS (%):</strong>`;
+        document.getElementById("instProblemText").textContent =
+          `Pasar Tal cual (TC) a sobre sustancia seca (SSS) — Datos: ${varFull} = ${fmtNum(p.value)}% / humedad = ${fmtNum(p.humidity)}%`;
+      }
+    }
+
+    function loadSheetExample(num) {
+      const examples = {
+        1: { variable: "PROT", direction: "SSS_TO_TC", value: 10, humidity: 12 },
+        2: { variable: "MG", direction: "SSS_TO_TC", value: 15, humidity: 20 },
+        3: { variable: "PROT", direction: "TC_TO_SSS", value: 6, humidity: 10 },
+        4: { variable: "MG", direction: "TC_TO_SSS", value: 16, humidity: 25 }
+      };
+      renderInstitutoProblem(examples[num] || examples[1]);
+    }
+
+    function newInstitutoExercise() {
+      const mode = document.getElementById("instModeSelect").value;
+      const varSel = document.getElementById("instVarSelect").value;
+
+      const direction = mode === "RANDOM"
+        ? (Math.random() < 0.5 ? "SSS_TO_TC" : "TC_TO_SSS")
+        : mode;
+
+      const variable = varSel === "BOTH"
+        ? (Math.random() < 0.5 ? "PROT" : "MG")
+        : varSel;
+
+      const humidity = Math.floor(10 + Math.random() * 16); // 10% a 25%
+      const value = variable === "PROT"
+        ? round2(6 + Math.random() * 12) // 6% a 18%
+        : round2(1.5 + Math.random() * 20); // 1.5% a 21.5%
+
+      renderInstitutoProblem({ variable, direction, value, humidity });
+    }
+
+    function checkInstituto() {
+      const p = currentInst;
+      const userVal = parseFloat(document.getElementById("instAnswerInput").value);
+      const fb = document.getElementById("feedbackBox");
+      fb.style.display = "block";
+
+      if (isNaN(userVal)) {
+        fb.className = "feedback err";
+        fb.innerHTML = `<h3>Ingresá un número para comprobar</h3>`;
+        return;
+      }
+
+      const expected = p.direction === "SSS_TO_TC"
+        ? (p.value * (100 - p.humidity)) / 100
+        : (p.value * 100) / (100 - p.humidity);
+
+      const expectedRounded = round2(expected);
+      const isOk = Math.abs(userVal - expectedRounded) <= 0.05;
+
+      const varCode = p.variable;
+      const formulaStr = p.direction === "SSS_TO_TC"
+        ? `${varCode} TC = (${fmtNum(p.value)} × (100 - ${fmtNum(p.humidity)})) / 100 = ${expectedRounded.toFixed(2).replace(/\.?0+$/, "")}`
+        : `${varCode} SSS = (${fmtNum(p.value)} × 100) / (100 - ${fmtNum(p.humidity)}) = ${expectedRounded.toFixed(2).replace(/\.?0+$/, "")}`;
+
+      updateStats(isOk);
+
+      if (isOk) {
+        fb.className = "feedback ok";
+        fb.innerHTML = `
+          <h3>¡Correcto! ✓</h3>
+          <p style="margin:0;"><strong>Planteo:</strong> ${formulaStr}</p>
+        `;
+      } else {
+        fb.className = "feedback err";
+        fb.innerHTML = `
+          <h3>Revisá la cuenta ✗</h3>
+          <p style="margin:0;"><strong>Planteo correcto:</strong> ${formulaStr}</p>
+        `;
+      }
+    }
+
+    // =========================================================
+    // LÓGICA MODO CLÁSICO (ORIGINAL DEL ARCHIVO)
+    // =========================================================
     function selectSlot(slotName) {
       if (slots[slotName] !== null) {
         slots[slotName] = null;
@@ -538,7 +834,6 @@
     }
 
     function placeBlock(blockKey) {
-      // Evitar duplicados si ya está puesto en otro lugar
       for (const key of Object.keys(slots)) {
         if (slots[key] === blockKey) {
           slots[key] = null;
@@ -546,7 +841,6 @@
       }
       slots[activeSlot] = blockKey;
 
-      // Avanzar automáticamente al siguiente casillero vacío
       const order = ["Num1", "Num2", "Den"];
       const nextEmpty = order.find((s) => slots[s] === null);
       if (nextEmpty) {
@@ -570,7 +864,7 @@
       });
     }
 
-    function renderProblem(p) {
+    function renderClasicoProblem(p) {
       currentProblem = p;
       slots = { Num1: null, Num2: null, Den: null };
       activeSlot = "Num1";
@@ -580,9 +874,7 @@
       document.getElementById("resultInput").value = "";
       document.getElementById("adjValInput").value = "";
       document.querySelectorAll('input[name="adjType"]').forEach((r) => (r.checked = false));
-      const fb = document.getElementById("feedbackBox");
-      fb.className = "feedback";
-      fb.style.display = "none";
+      hideFeedback();
 
       document.getElementById("cropLabel").textContent = p.crop;
       document.getElementById("humidityVal").textContent = p.humidity.toFixed(1) + " %";
@@ -611,8 +903,8 @@
       }
     }
 
-    function loadExample() {
-      renderProblem({
+    function loadClasicoExample() {
+      renderClasicoProblem({
         crop: "SOJA",
         direction: "SSS_TO_TC",
         givenProt: 38.5,
@@ -622,27 +914,27 @@
       });
     }
 
-    function newExercise() {
+    function newClasicoExercise() {
       const mode = document.getElementById("modeSelect").value;
       const direction =
         mode === "RANDOM" ? (Math.random() < 0.5 ? "SSS_TO_TC" : "TC_TO_SSS") : mode;
 
       const isSoja = direction === "SSS_TO_TC" ? Math.random() < 0.7 : Math.random() < 0.4;
       const crop = isSoja ? "SOJA" : "TRIGO";
-      const humidity = round2(11.0 + Math.random() * 5.5); // 11.0% a 16.5%
+      const humidity = round2(11.0 + Math.random() * 5.5);
 
       let givenProt, base, rate;
       if (isSoja) {
         rate = 1.0;
         if (direction === "SSS_TO_TC") {
           base = 34.0;
-          givenProt = round2(36.5 + Math.random() * 5.0); // 36.5 a 41.5 SSS
+          givenProt = round2(36.5 + Math.random() * 5.0);
         } else {
           base = 39.0;
-          givenProt = round2(31.5 + Math.random() * 4.5); // 31.5 a 36.0 TC
+          givenProt = round2(31.5 + Math.random() * 4.5);
         }
       } else {
-        rate = 2.0; // Trigo suele bonificar/rebajar 2% por punto según estándar
+        rate = 2.0;
         if (direction === "SSS_TO_TC") {
           base = 11.0;
           givenProt = round2(11.5 + Math.random() * 3.0);
@@ -652,10 +944,10 @@
         }
       }
 
-      renderProblem({ crop, direction, givenProt, humidity, base, rate });
+      renderClasicoProblem({ crop, direction, givenProt, humidity, base, rate });
     }
 
-    function checkAnswer() {
+    function checkClasicoAnswer() {
       const p = currentProblem;
       const expectedSS = round2(100 - p.humidity);
       const expectedProt =
@@ -667,14 +959,12 @@
       const expectedAdjType = diff > 0.01 ? "BONIF" : diff < -0.01 ? "REBAJA" : "NEUTRO";
       const expectedAdjVal = round2(Math.abs(diff) * p.rate);
 
-      // Validar inputs del usuario
       const userSS = parseFloat(document.getElementById("ssInput").value);
       const userProt = parseFloat(document.getElementById("resultInput").value);
       const userAdjVal = parseFloat(document.getElementById("adjValInput").value || "0");
       const selectedRadio = document.querySelector('input[name="adjType"]:checked');
       const userAdjType = selectedRadio ? selectedRadio.value : null;
 
-      // Validar fórmula armada
       const numSet = [slots.Num1, slots.Num2];
       let formulaOk = false;
       if (p.direction === "SSS_TO_TC") {
@@ -692,6 +982,7 @@
           : !isNaN(userAdjVal) && Math.abs(userAdjVal - expectedAdjVal) <= 0.08;
 
       const allOk = formulaOk && ssOk && protOk && adjTypeOk && adjValOk;
+      updateStats(allOk);
 
       const fb = document.getElementById("feedbackBox");
       fb.style.display = "block";
@@ -709,8 +1000,6 @@
           : `Sin ajuste (coincide con la base comercial de ${p.base.toFixed(1)}%).`;
 
       if (allOk) {
-        score++;
-        streak++;
         fb.className = "feedback ok";
         fb.innerHTML = `
           <h3>¡Excelente! Todo correcto ✓</h3>
@@ -721,7 +1010,6 @@
           </ul>
         `;
       } else {
-        streak = 0;
         fb.className = "feedback err";
         fb.innerHTML = `
           <h3>Revisá estos puntos:</h3>
@@ -733,13 +1021,10 @@
           </ul>
         `;
       }
-
-      document.getElementById("score").textContent = score;
-      document.getElementById("streak").textContent = streak;
     }
 
-    // Iniciar con el ejemplo clásico
-    loadExample();
+    // Iniciar en Modo Instituto con el Ejemplo 1 de la hoja
+    loadSheetExample(1);
   </script>
 </body>
 </html>
