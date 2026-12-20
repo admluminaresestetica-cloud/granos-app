@@ -23,6 +23,16 @@ const SECCIONES = [
     titulo: "Recibo y Almacenamiento",
     src: "/practica-recibo-almacenamiento.html",
   },
+  {
+    id: "prod-tp1",
+    titulo: "Prod. Granaria TP 1",
+    src: "/produccion-granaria.html",
+  },
+  {
+    id: "prod-tp2",
+    titulo: "Prod. Granaria TP 2",
+    src: "/produccion-granaria-tp2.html",
+  },
 ];
 
 export default function HomePage() {
@@ -36,7 +46,7 @@ export default function HomePage() {
         display: "flex",
         flexDirection: "column",
         width: "100vw",
-        height: "100vh",
+        height: "100dvh",
         margin: 0,
         padding: 0,
         overflow: "hidden",
