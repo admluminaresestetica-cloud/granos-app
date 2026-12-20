@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TP N.º 1: Producción Granaria</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #15803d;
+      --accent-soft: #dcfce7;
+      --accent-dark: #14532d;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 16px;
+    }
+    .container { max-width: 960px; margin: 0 auto 48px; }
+    header {
+      background: linear-gradient(135deg, #14532d, #166534);
+      color: #fff;
+      padding: 20px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(20, 83, 45, 0.18);
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.92rem; }
+
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input[type="search"] {
+      flex: 1;
+      min-width: 210px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .btn {
+      padding: 9px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .bar {
+      flex: 1;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .card.learned { border-left: 5px solid var(--accent); }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .question {
+      font-weight: 700;
+      font-size: 1.02rem;
+      margin: 0 0 10px;
+      color: #0f172a;
+    }
+    .answer {
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      font-size: 0.94rem;
+      color: #1e293b;
+    }
+    .answer.hidden { display: none; }
+    .answer ul { margin: 6px 0; padding-left: 20px; }
+    .answer li { margin-bottom: 4px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 0.86rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th { background: #f1f5f9; font-weight: 700; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .box strong { display: block; color: var(--accent-dark); margin-bottom: 4px; }
+    .empty {
+      text-align: center;
+      padding: 32px;
+      color: var(--muted);
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Trabajo Práctico N.º 1: Producción Granaria</h1>
+      <p>Guía de estudio interactiva · Introductorio, Maíz, Cebada, Avena, Sorgo y Arroz</p>
+    </header>
+
+    <section class="controls">
+      <div class="search-row">
+        <input type="search" id="searchInput" placeholder="Buscar por palabra clave (ej. Bt, maltería, ensilaje, vitrosidad, algas)..." />
+        <button class="btn" id="toggleAllBtn">Ocultar respuestas (Modo Examen)</button>
+        <button class="btn" id="shuffleBtn">Mezclar preguntas</button>
+      </div>
+
+      <div class="chips" id="topicChips"></div>
+
+      <div class="progress-wrap">
+        <span id="progressText">Aprendidas: 0 / 0</span>
+        <div class="bar"><div class="bar-fill" id="progressFill"></div></div>
+        <button class="btn" id="resetProgressBtn" style="padding:4px 9px;font-size:0.78rem;">Reiniciar</button>
+      </div>
+    </section>
+
+    <main id="cardsContainer"></main>
+  </div>
+
+  <script>
+    const DATA = [
+      // 1) INTRODUCTORIO
+      {
+        id: "intro-1",
+        topic: "Introductorio",
+        q: "1. ¿Cuál es la raíz? ¿Cómo diferencias la raíz de un cereal respecto de una oleaginosa? ¿Qué funciones cumple la raíz en una planta?",
+        a: `
+          <p><strong>Definición:</strong> Es un órgano perteneciente a las plantas que se introduce en el sustrato y absorbe sustancias necesarias para que el vegetal crezca y se desarrolle.</p>
+          <div class="grid-2">
+            <div class="box"><strong>Raíz de Cereales</strong>No existe una raíz principal; todas son importantes y pueden alcanzar tamaños parecidos (en cabellera/fasciculada).</div>
+            <div class="box"><strong>Raíz de Oleaginosas</strong>Consta de una raíz principal que cambia su grosor y tamaño, con raíces secundarias de menor longitud y espesor (pivotante).</div>
+          </div>
+          <p><strong>Funciones:</strong> Sostener la planta, absorber agua y nutrientes. Algunas raíces también pueden cumplir función de reserva.</p>
+        `
+      },
+      {
+        id: "intro-2",
+        topic: "Introductorio",
+        q: "2. ¿Qué es el tallo? ¿Cómo diferencias el tallo de un cereal respecto de una oleaginosa? ¿Qué funciones cumple el tallo en los cultivos?",
+        a: `
+          <p><strong>Definición:</strong> Es el eje de las plantas y el órgano que sostiene las hojas, flores y frutos.</p>
+          <div class="grid-2">
+            <div class="box"><strong>Tallo de Cereales</strong>Forman <em>macollos</em> (hijos que nacen en la base de la planta) y tallos laterales.</div>
+            <div class="box"><strong>Tallo de Oleaginosas</strong>Ramifican (estructura más amplia) y forman nuevas ramas con hojas.</div>
+          </div>
+          <p><strong>Funciones:</strong> Sostener las distintas estructuras de la planta (ramas, hojas, flores, frutos), conducir agua y nutrientes absorbidos por la raíz hacia el resto de la planta y dar altura al cultivo. Algunos cumplen función de reserva.</p>
+        `
+      },
+      {
+        id: "intro-3",
+        topic: "Introductorio",
+        q: "3. ¿Qué es la hoja y qué funciones cumple en los vegetales?",
+        a: `
+          <p><strong>Definición:</strong> Órgano que crece en las ramas o en el tallo, generalmente de color verde. Suele ser plana, delgada y de diversas formas.</p>
+          <p><strong>Funciones:</strong> Realiza las funciones vitales de <strong>fotosíntesis</strong> y <strong>transpiración</strong>.</p>
+        `
+      },
+      {
+        id: "intro-4",
+        topic: "Introductorio",
+        q: "4. ¿A qué llamamos flor y cuál es su función?",
+        a: `
+          <p><strong>Definición:</strong> Es la estructura reproductiva de la planta.</p>
+          <p><strong>Función:</strong> Producir semillas a través de la polinización. Sus semillas representan la próxima generación y sirven principalmente para perpetuar y propagar la especie.</p>
+        `
+      },
+      {
+        id: "intro-5",
+        topic: "Introductorio",
+        q: "5. ¿Cuál es la principal diferencia entre granos y semillas?",
+        a: `
+          <div class="grid-2">
+            <div class="box"><strong>GRANOS</strong>Se utiliza este término cuando el fruto obtenido de la cosecha se destina a la <strong>alimentación humana y animal</strong> (o uso industrial).</div>
+            <div class="box"><strong>SEMILLA</strong>Se utiliza para indicar el destino de <strong>siembra, reproducción y multiplicación</strong> de la especie y variedad.</div>
+          </div>
+        `
+      },
+      {
+        id: "intro-6",
+        topic: "Introductorio",
+        q: "6. ¿Qué porcentajes aproximados de hidratos de carbono, proteínas y lípidos poseen los cereales vs. oleaginosos (girasol y soja)?",
+        a: `
+          <table>
+            <thead>
+              <tr><th>Grupo / Cultivo</th><th>Hidratos de Carbono</th><th>Proteínas</th><th>Lípidos (Aceites)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Cereales (promedio)</strong></td><td>70%</td><td>10%</td><td>4,5%</td></tr>
+              <tr><td><strong>Oleaginosa: Girasol</strong></td><td>10%</td><td>24%</td><td>52%</td></tr>
+              <tr><td><strong>Oleaginosa: Soja</strong></td><td>10%</td><td>38%</td><td>20%</td></tr>
+            </tbody>
+          </table>
+        `
+      },
+
+      // 2) MAÍZ
+      {
+        id: "maiz-1",
+        topic: "Maíz",
+        q: "1. ¿Cuáles son las diferencias externas e internas entre maíz dentado y maíz duro colorado?",
+        a: `
+          <table>
+            <thead>
+              <tr><th>Característica</th><th>Maíz Dentado</th><th>Maíz Duro Colorado</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Forma del grano</strong></td><td>Alargado, plano y con forma de cuña o diente.</td><td>Redondeado, liso y de tamaño más uniforme.</td></tr>
+              <tr><td><strong>Color</strong></td><td>Predominantemente amarillo claro o blanco.</td><td>Naranja intenso, rojizo o colorado brillante.</td></tr>
+              <tr><td><strong>Hendidura</strong></td><td><strong>Presente.</strong> Notable depresión o "diente" en la corona superior.</td><td><strong>Ausente.</strong> Superficie superior completamente lisa y convexa.</td></tr>
+              <tr><td><strong>Vitrosidad</strong></td><td><strong>Baja.</strong> Predomina el endospermo harinoso (blando).</td><td><strong>Alta.</strong> Predomina el endospermo córneo (vítreo/duro).</td></tr>
+              <tr><td><strong>Contenido de almidón</strong></td><td>Mayor proporción de almidón blando o harinoso en el centro, que se contrae al secarse y genera la hendidura.</td><td>Mayor proporción de almidón córneo (amilopectina compacta) en la periferia, otorgando dureza.</td></tr>
+            </tbody>
+          </table>
+        `
+      },
+      {
+        id: "maiz-2",
+        topic: "Maíz",
+        q: "2. Nombra ejemplos de productos a base de maíz destinados al mercado interno.",
+        a: `<ul><li>Polenta / harina de maíz</li><li>Maíz pisingallo (pochoclo)</li><li>Copos de maíz (cereales de desayuno)</li><li>Choclo en conserva</li><li>Snacks</li><li>Almidón de maíz (Maizena) y aceite de maíz</li></ul>`
+      },
+      {
+        id: "maiz-3",
+        topic: "Maíz",
+        q: "3. ¿Qué es el maíz Bt? ¿A qué plaga controla y qué otras orugas abarca?",
+        a: `
+          <p><strong>Definición:</strong> Es un cultivo transgénico (OGM) al que se le introdujeron genes de la bacteria del suelo <em>Bacillus thuringiensis</em> para producir proteínas insecticidas.</p>
+          <p><strong>Plaga principal que controla:</strong> El <strong>barrenador del tallo</strong> (<em>Diatraea saccharalis</em>), una de las plagas más destructivas del cultivo.</p>
+          <p><strong>Otras plagas controladas (lepidópteros):</strong> Gusano cogollero (<em>Spodoptera frugiperda</em>) y oruga de la espiga (<em>Helicoverpa zea</em>).</p>
+        `
+      },
+      {
+        id: "maiz-4",
+        topic: "Maíz",
+        q: "4. Mercado de especialidades en maíz: Variedades y características principales.",
+        a: `
+          <ul>
+            <li><strong>Maíz Colorado “Flint”:</strong> Endospermo vítreo dominante, textura dura o córnea y corona lisa sin hendidura.</li>
+            <li><strong>Maíz Pisingallo:</strong> Rico en fibras y bajas calorías; revienta al calor para elaborar pochoclo.</li>
+            <li><strong>Maíz MAV (Alto Valor):</strong> Presenta un 100% más de aceite y un 20% más de proteínas que un maíz común.</li>
+          </ul>
+        `
+      },
+      {
+        id: "maiz-5",
+        topic: "Maíz",
+        q: "5. Ventajas y desventajas de una cosecha anticipada en maíz.",
+        a: `
+          <div class="grid-2">
+            <div class="box">
+              <strong>Ventajas</strong>
+              <ul>
+                <li>Reduce pérdidas por vuelco, quebrado y desgrane natural.</li>
+                <li>Menor daño por hongos, enfermedades, plagas y aves.</li>
+                <li>Menor daño mecánico al grano durante la trilla y libera antes el lote.</li>
+              </ul>
+            </div>
+            <div class="box">
+              <strong>Desventajas</strong>
+              <ul>
+                <li><strong>Alto costo de secado artificial:</strong> Al superar la humedad comercial (14,5%), debe pasar obligatoriamente por secadora.</li>
+                <li>Mayor esfuerzo y consumo de combustible de la cosechadora.</li>
+                <li>Dificultad de almacenamiento inmediato sin acondicionar.</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+
+      // 3) CEBADA
+      {
+        id: "cebada-1",
+        topic: "Cebada",
+        q: "1. ¿Cuál es la principal provincia productora de cebada cervecera en Argentina?",
+        a: `<p><strong>Buenos Aires</strong>, concentrando más del <strong>90%</strong> de la producción total del país.</p>`
+      },
+      {
+        id: "cebada-2",
+        topic: "Cebada",
+        q: "2. ¿Cuáles son los principales parámetros que debe cumplir la cebada destinada al proceso de maltería?",
+        a: `
+          <ul>
+            <li><strong>Poder germinativo:</strong> Mínimo del <strong>95% al 98%</strong> (según el estándar de cada maltería).</li>
+            <li><strong>Proteínas:</strong> Entre <strong>10% y 11%</strong> sobre base seca como rango óptimo (se tolera entre 9% y hasta 13%).</li>
+            <li><strong>Calibre / Integridad:</strong> Elevado porcentaje de granos gruesos y enteros.</li>
+          </ul>
+        `
+      },
+
+      // 4) AVENA
+      {
+        id: "avena-1",
+        topic: "Avena",
+        q: "1. ¿A qué se debe el aumento de la superficie de siembra de avena blanca respecto de la avena amarilla?",
+        a: `<p>Se debe principalmente a las <strong>mejoras genéticas</strong> incorporadas en las variedades de avena blanca (mayor sanidad, rendimiento y calidad industrial/forrajera).</p>`
+      },
+      {
+        id: "avena-2",
+        topic: "Avena",
+        q: "2. ¿Cómo suele sembrarse y aprovecharse este grano (características agronómicas)?",
+        a: `
+          <ul>
+            <li><strong>Mayor rusticidad:</strong> Sistema radicular agresivo que aprovecha mejor nutrientes en suelos marginales o ácidos.</li>
+            <li><strong>Doble propósito:</strong> Produce forraje verde temprano en otoño, con excelente capacidad de rebote tras el pastoreo, y luego permite cosechar grano.</li>
+            <li><strong>Rotación sanitaria:</strong> Corta el ciclo de enfermedades de raíz (como el <em>Mal del Pie</em>) que afectan gravemente al trigo y la cebada.</li>
+          </ul>
+        `
+      },
+
+      // 5) SORGO
+      {
+        id: "sorgo-1",
+        topic: "Sorgo",
+        q: "1. Nombra las principales utilidades del sorgo en nuestro país.",
+        a: `
+          <ul>
+            <li><strong>Alimentos balanceados:</strong> Nutrición de bovinos, porcinos y aves.</li>
+            <li><strong>Producción de bioetanol:</strong> Transformación del almidón y azúcares en biocombustible para corte de naftas.</li>
+            <li><strong>Alimentos aptos para celíacos:</strong> Al ser libre de TACC, se elaboran harinas y premezclas.</li>
+            <li><strong>Reservas forrajeras:</strong> Picado para silaje de planta entera o pastoreo directo en ganadería.</li>
+          </ul>
+        `
+      },
+      {
+        id: "sorgo-2",
+        topic: "Sorgo",
+        q: "2. ¿Por qué existe en la actualidad un renovado interés en el cultivo de sorgo?",
+        a: `
+          <ul>
+            <li><strong>Alta tolerancia a sequía y calor:</strong> Es mucho más rústico y seguro que el maíz en zonas semiáridas o con lluvias escasas.</li>
+            <li><strong>Fuerte demanda de exportación:</strong> Países como China compran grandes volúmenes de sorgo argentino para alimentación animal.</li>
+            <li><strong>Menor costo de producción:</strong> Requiere menor inversión inicial en semillas y fertilizantes frente a otros cereales de verano.</li>
+          </ul>
+        `
+      },
+      {
+        id: "sorgo-3",
+        topic: "Sorgo",
+        q: "3. ¿Cuáles son las principales virtudes del sorgo y qué adversidad comparte con el arroz?",
+        a: `
+          <p><strong>Virtudes y ventajas:</strong> Excelente comportamiento en ambientes marginales, alta resistencia a la sequía y a temperaturas extremas, y gran volumen de producción de pasto y alimento animal.</p>
+          <p><strong>Adversidad compartida con el arroz:</strong> El <strong>ataque de pájaros (palomas)</strong>. Al tener los granos expuestos en la parte superior de la planta (panoja), las bandadas los consumen durante la maduración.</p>
+        `
+      },
+      {
+        id: "sorgo-4",
+        topic: "Sorgo",
+        q: "4. ¿Qué es el ensilaje? ¿Cuáles son los pasos para realizarlo y qué beneficios aporta?",
+        a: `
+          <p><strong>Definición:</strong> Método de conservación de forraje o grano húmedo en ausencia de aire (anaerobiosis, como silobolsas o silos bunker) mediante fermentación láctica natural.</p>
+          <p><strong>Pasos:</strong> 1) Elegir el momento óptimo de cosecha, 2) Picar el material, 3) Llenar el silo, 4) Compactar bien para expulsar el aire, 5) Sellar herméticamente, 6) Permitir la fermentación y 7) Extraer correctamente.</p>
+          <p><strong>Beneficios:</strong> Conserva el alimento todo el año manteniendo su valor nutritivo y asegura reservas ante sequías o inviernos duros.</p>
+        `
+      },
+      {
+        id: "sorgo-5",
+        topic: "Sorgo",
+        q: "5. ¿Cuáles son las causas que justifican una cosecha anticipada en sorgo?",
+        a: `
+          <ul>
+            <li><strong>Evitar ataque de pájaros:</strong> Cosechar con 18% a 22% de humedad permite retirar el grano antes de que las palomas destruyan la panoja.</li>
+            <li><strong>Prevenir brotado y hongos:</strong> Evita pérdidas de calidad por lluvias otoñales prolongadas.</li>
+            <li><strong>Evitar vuelco por viento:</strong> El sorgo muy seco se quiebra con facilidad ante vientos fuertes.</li>
+          </ul>
+        `
+      },
+
+      // 6) ARROZ
+      {
+        id: "arroz-1",
+        topic: "Arroz",
+        q: "1. ¿Cómo se distribuye la producción de arroz en Argentina y cómo es el consumo interno?",
+        a: `
+          <ul>
+            <li><strong>Principales provincias productoras:</strong> Corrientes (674.230 t) y Entre Ríos (564.275 t).</li>
+            <li><strong>Menores productores:</strong> Santa Fe (236.203 t), Formosa (53.994 t) y Chaco (41.289 t).</li>
+            <li><strong>Consumo interno:</strong> Es uno de los más bajos a nivel mundial, por lo que gran parte de la producción se destina a exportación.</li>
+          </ul>
+        `
+      },
+      {
+        id: "arroz-2",
+        topic: "Arroz",
+        q: "2. ¿Qué características presenta el arroz salvaje (arroz colorado) y por qué es difícil su control químico?",
+        a: `
+          <p><strong>Características:</strong> Es una maleza muy agresiva que provoca fuertes pérdidas económicas; presenta plantas más robustas, hojas y cañas de color verde más intenso, espigas aristadas y <strong>muy fácil desgranado</strong>.</p>
+          <p><strong>Dificultad de control químico:</strong> Posee gran poder de germinación en condiciones adversas y, al tener <strong>alta similitud genética con el arroz cultivado</strong>, no existen herbicidas selectivos convencionales que lo eliminen sin dañar al cultivo.</p>
+        `
+      },
+      {
+        id: "arroz-3",
+        topic: "Arroz",
+        q: "3. ¿Cuáles son los principales perjuicios que ocasionan las algas en el cultivo de arroz?",
+        a: `
+          <ul>
+            <li><strong>Compiten por luz y nutrientes:</strong> Forman una capa superficial que bloquea el paso del sol hacia el fondo y consume nutrientes.</li>
+            <li><strong>Ahogan las plántulas:</strong> Crean un "colchón" verde espeso que, al bajar el nivel del agua, arrastra y arranca las plantitas jóvenes hacia el barro.</li>
+            <li><strong>Agotan el oxígeno:</strong> Al morir y descomponerse en masa, consumen el oxígeno disuelto en el agua, debilitando las raíces y afectando la implantación.</li>
+          </ul>
+        `
+      },
+      {
+        id: "arroz-4",
+        topic: "Arroz",
+        q: "4. ¿Por qué no es aconsejable realizar una cosecha anticipada en arroz?",
+        a: `<p>Porque el grano inmaduro/verde es muy blando y <strong>se quiebra al procesarlo en el molino</strong> (aumentando el porcentaje de grano partido y bajando drásticamente su valor comercial), además de generar un costo de secado muy elevado.</p>`
+      }
+    ];
+
+    const TOPICS = ["Todos", "Introductorio", "Maíz", "Cebada", "Avena", "Sorgo", "Arroz"];
+    let activeTopic = "Todos";
+    let hideAnswers = false;
+    let items = [...DATA];
+    let learned = new Set(JSON.parse(localStorage.getItem("pg_tp1_learned") || "[]"));
+
+    const container = document.getElementById("cardsContainer");
+    const chipsWrap = document.getElementById("topicChips");
+    const searchInput = document.getElementById("searchInput");
+
+    function saveProgress() {
+      localStorage.setItem("pg_tp1_learned", JSON.stringify([...learned]));
+      const total = DATA.length;
+      const done = learned.size;
+      document.getElementById("progressText").textContent = `Aprendidas: ${done} / ${total}`;
+      document.getElementById("progressFill").style.width = `${Math.round((done / total) * 100)}%`;
+    }
+
+    function renderChips() {
+      chipsWrap.innerHTML = TOPICS.map(t => `
+        <button class="chip ${t === activeTopic ? "active" : ""}" data-topic="${t}">${t}</button>
+      `).join("");
+      chipsWrap.querySelectorAll(".chip").forEach(btn => {
+        btn.onclick = () => {
+          activeTopic = btn.dataset.topic;
+          renderChips();
+          renderCards();
+        };
+      });
+    }
+
+    function renderCards() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = items.filter(item => {
+        const matchTopic = activeTopic === "Todos" || item.topic === activeTopic;
+        const matchText = !q || item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q);
+        return matchTopic && matchText;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty">No se encontraron preguntas con ese filtro.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isLearned = learned.has(item.id);
+        return `
+          <article class="card ${isLearned ? "learned" : ""}">
+            <div class="card-top">
+              <span class="badge">${item.topic}</span>
+              <div style="display:flex;gap:10px;align-items:center;">
+                ${hideAnswers ? `<button class="btn" style="padding:3px 9px;font-size:0.78rem;" onclick="this.closest('.card').querySelector('.answer').classList.toggle('hidden')">Ver / Ocultar</button>` : ""}
+                <label class="check-label">
+                  <input type="checkbox" ${isLearned ? "checked" : ""} data-id="${item.id}" />
+                  Sabida
+                </label>
+              </div>
+            </div>
+            <h2 class="question">${item.q}</h2>
+            <div class="answer ${hideAnswers ? "hidden" : ""}">${item.a}</div>
+          </article>
+        `;
+      }).join("");
+
+      container.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+        chk.onchange = () => {
+          if (chk.checked) learned.add(chk.dataset.id);
+          else learned.delete(chk.dataset.id);
+          saveProgress();
+          renderCards();
+        };
+      });
+    }
+
+    document.getElementById("toggleAllBtn").onclick = (e) => {
+      hideAnswers = !hideAnswers;
+      e.target.textContent = hideAnswers ? "Mostrar todas las respuestas" : "Ocultar respuestas (Modo Examen)";
+      renderCards();
+    };
+
+    document.getElementById("shuffleBtn").onclick = () => {
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      renderCards();
+    };
+
+    document.getElementById("resetProgressBtn").onclick = () => {
+      learned.clear();
+      saveProgress();
+      renderCards();
+    };
+
+    searchInput.oninput = renderCards;
+
+    renderChips();
+    saveProgress();
+    renderCards();
+  </script>
+</body>
+</html>
