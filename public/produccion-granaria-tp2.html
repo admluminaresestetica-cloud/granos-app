@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TP N.º 2: Producción Granaria</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --accent-dark: #78350f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 16px;
+    }
+    .container { max-width: 960px; margin: 0 auto 48px; }
+    header {
+      background: linear-gradient(135deg, #78350f, #b45309);
+      color: #fff;
+      padding: 20px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(120, 53, 15, 0.2);
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    header p { margin: 0; opacity: 0.92; font-size: 0.92rem; }
+
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input[type="search"] {
+      flex: 1;
+      min-width: 210px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .btn {
+      padding: 9px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn:hover { background: #f1f5f9; }
+
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .bar {
+      flex: 1;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .card.learned { border-left: 5px solid var(--accent); }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .question {
+      font-weight: 700;
+      font-size: 1.02rem;
+      margin: 0 0 10px;
+      color: #0f172a;
+    }
+    .answer {
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      font-size: 0.94rem;
+      color: #1e293b;
+    }
+    .answer.hidden { display: none; }
+    .answer ul, .answer ol { margin: 6px 0; padding-left: 20px; }
+    .answer li { margin-bottom: 4px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 0.86rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th { background: #f1f5f9; font-weight: 700; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .box strong { display: block; color: var(--accent-dark); margin-bottom: 4px; }
+    .tip {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-size: 0.86rem;
+    }
+    .empty {
+      text-align: center;
+      padding: 32px;
+      color: var(--muted);
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Trabajo Práctico N.º 2: Producción Granaria</h1>
+      <p>Guía de estudio interactiva · Trigo, Malezas, Girasol, Poroto, Colza, Biocombustibles, Maní, Soja y Ley de Semillas</p>
+    </header>
+
+    <section class="controls">
+      <div class="search-row">
+        <input type="search" id="searchInput" placeholder="Buscar por palabra clave (ej. panza blanca, fusariosis, esclerocios, canola, INASE, RR2)..." />
+        <button class="btn" id="toggleAllBtn">Ocultar respuestas (Modo Examen)</button>
+        <button class="btn" id="shuffleBtn">Mezclar preguntas</button>
+      </div>
+
+      <div class="chips" id="topicChips"></div>
+
+      <div class="progress-wrap">
+        <span id="progressText">Aprendidas: 0 / 0</span>
+        <div class="bar"><div class="bar-fill" id="progressFill"></div></div>
+        <button class="btn" id="resetProgressBtn" style="padding:4px 9px;font-size:0.78rem;">Reiniciar</button>
+      </div>
+    </section>
+
+    <main id="cardsContainer"></main>
+  </div>
+
+  <script>
+    const DATA = [
+      // TEMA 6: TRIGO
+      {
+        id: "trigo-1",
+        topic: "Trigo",
+        q: "1. ¿Por qué las regiones trigueras no están delimitadas por provincias?",
+        a: `<p>Porque el cultivo de trigo depende de <strong>factores naturales (clima, suelo y relieve)</strong>, los cuales no coinciden con los límites políticos creados por el hombre. Se organizan por <strong>zonas agroecológicas</strong> según las condiciones ambientales donde el cultivo se adapta mejor.</p>`
+      },
+      {
+        id: "trigo-2",
+        topic: "Trigo",
+        q: "2. Fisiopatías en trigo: panza blanca, chuzos, helados y lavados (reconocimiento, causas y características internas).",
+        a: `
+          <div class="grid-2">
+            <div class="box">
+              <strong>A. Panza blanca</strong>
+              <ul>
+                <li><strong>Reconocimiento:</strong> Mancha amarillo-opaca en la superficie del grano.</li>
+                <li><strong>Causa:</strong> Deficiencia de Nitrógeno en el suelo y clima fresco/húmedo durante el llenado.</li>
+                <li><strong>Características internas:</strong> Endospermo harinoso, opaco y poroso (baja proteína y menor calidad de gluten).</li>
+              </ul>
+            </div>
+            <div class="box">
+              <strong>B. Granos chuzos</strong>
+              <ul>
+                <li><strong>Reconocimiento:</strong> Granos flacos, arrugados, pequeños y con bajo peso hectolítrico.</li>
+                <li><strong>Causa:</strong> Golpes de calor y vientos secantes en la maduración que cortan el llenado.</li>
+              </ul>
+            </div>
+            <div class="box">
+              <strong>C. Granos helados</strong>
+              <ul>
+                <li><strong>Reconocimiento:</strong> Color violáceo/verdoso y concavidades o caras contraídas.</li>
+                <li><strong>Causa:</strong> Heladas tardías que deshidratan y congelan las células del grano en formación.</li>
+              </ul>
+            </div>
+            <div class="box">
+              <strong>D. Granos lavados</strong>
+              <ul>
+                <li><strong>Reconocimiento:</strong> Color claro/blanquecino, rugosos y con pérdida del brillo natural (aspecto mate).</li>
+                <li><strong>Causa:</strong> Lluvias abundantes en pre-cosecha (ciclos repetidos de hidratación y secado).</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "trigo-3",
+        topic: "Trigo",
+        q: "3. Fusariosis: ¿Con qué otro nombre se conoce? ¿Qué condiciones la favorecen? ¿Cómo se llama el grano afectado y qué problemas ocasiona en la molienda?",
+        a: `
+          <ul>
+            <li><strong>Otro nombre:</strong> <em>Golpe blanco</em> (o Fusariosis de la espiga, causada principalmente por <em>Fusarium graminearum</em>).</li>
+            <li><strong>Condiciones favorables:</strong> Días seguidos con alta humedad (lluvias, garúas continuas o rocío prolongado) y temperaturas templadas a cálidas (20 °C a 25 °C).</li>
+            <li><strong>Momento crítico:</strong> Durante el período de <strong>floración (antesis)</strong> del trigo.</li>
+            <li><strong>Grano afectado y características:</strong> Se denomina <strong>grano fusariado</strong> (o chuzo/atacado por fusarium). Se observa liviano, arrugado, de aspecto yesoso/blanquecino y con frecuencia presenta una tonalidad <strong>rosada o salmón</strong> característica del micelio del hongo.</li>
+            <li><strong>Problemas en la molienda:</strong>
+              <ul>
+                <li><strong>Contaminación con micotoxinas (DON / deoxinivalenol):</strong> Toxina peligrosa para la salud humana y animal que no se destruye fácilmente con la cocción.</li>
+                <li><strong>Caída en el rendimiento de harina:</strong> Al ser granos livianos y chuzos, baja el peso hectolítrico y rinden menos harina blanca (aumenta el afrechillo).</li>
+                <li><strong>Deterioro de calidad panadera:</strong> Degrada las proteínas del gluten, debilitando las masas y generando rebajas o rechazo comercial.</li>
+              </ul>
+            </li>
+          </ul>
+        `
+      },
+      {
+        id: "trigo-4",
+        topic: "Trigo",
+        q: "4. Carbón hediondo: ¿Otro nombre, condiciones favorables, planta afectada, diferencia con punta negra y problemas en la molienda?",
+        a: `
+          <ul>
+            <li><strong>Otro nombre:</strong> Caries del trigo (producida por <em>Tilletia caries</em> / <em>Tilletia foetida</em>).</li>
+            <li><strong>Condiciones favorables:</strong> Temperaturas frescas del suelo al germinar/emerger (5 °C a 15 °C, óptimo 9–10 °C; siembras tempranas), humedad suficiente para que germinen las esporas y semilla infectada sin curar.</li>
+            <li><strong>Características de la planta afectada:</strong>
+              <ul>
+                <li><em>Espiga:</em> Más erguida, con glumas algo más abiertas y tono verde oscuro o azulado antes de madurar.</li>
+                <li><em>Grano:</em> Más corto, oscuro y globoso/grueso, formado solo por el pericarpio relleno de esporas negras del hongo.</li>
+              </ul>
+            </li>
+            <li><strong>Diferencia entre grano con carbón vs. punta negra:</strong>
+              <ul>
+                <li><em>Grano con carbón (Tilletia spp.):</em> El interior del grano es reemplazado por una masa negra de esporas y desprende un <strong>olor fétido</strong> (similar a pescado podrido por trimetilamina).</li>
+                <li><em>Punta negra:</em> Solo hay un oscurecimiento superficial (marrón/negro) en la zona del germen/extremo del grano, manteniendo sano su interior.</li>
+              </ul>
+            </li>
+            <li><strong>Problemas en la molienda:</strong>
+              <ul>
+                <li><strong>Oscurece y contamina la harina:</strong> Al romperse los granos en la limpieza o molienda, las esporas negras tiñen la harina y le quitan blancura y calidad visual.</li>
+                <li><strong>Mal olor y sabor:</strong> Transfiere el olor fétido característico a la harina y productos panificados.</li>
+                <li><strong>Contaminación de maquinaria y riesgo de explosión:</strong> Las esporas finas contaminan toda la línea del molino y generan riesgo de explosión de polvo en suspensión, motivo por el cual es causal de <strong>rechazo o fuerte descuento comercial</strong> en el recibo.</li>
+              </ul>
+            </li>
+          </ul>
+        `
+      },
+
+      // TEMA 7: MALEZAS
+      {
+        id: "malezas-1",
+        topic: "Malezas",
+        q: "1. Elabora una definición de malezas.",
+        a: `<p>Todas aquellas plantas que crecen donde no son deseadas, compiten con los cultivos y reducen tanto los rendimientos como la calidad de la cosecha, obstaculizando además las labores de recolección.</p>`
+      },
+      {
+        id: "malezas-2",
+        topic: "Malezas",
+        q: "2. Enumera los perjuicios que ocasionan las malezas durante el cultivo, cosecha y poscosecha.",
+        a: `
+          <ul>
+            <li><strong>Durante el cultivo:</strong> Compiten por luz, agua, espacio y nutrientes; además pueden actuar como hospederas de plagas y enfermedades.</li>
+            <li><strong>En la cosecha:</strong> Afectan el buen funcionamiento de las cosechadoras provocando el <em>empaste</em> de maquinarias y pérdidas de trilla.</li>
+            <li><strong>En poscosecha y comercialización:</strong> Poseen mayor humedad que el grano cosechado (elevando la humedad de la muestra y favoreciendo calentamiento y hongos en el silo) y producen depreciación comercial por cuerpos extraños, impurezas o semillas tóxicas.</li>
+          </ul>
+        `
+      },
+      {
+        id: "malezas-3",
+        topic: "Malezas",
+        q: "3. ¿Cuáles son las características más comunes que identifican a las malezas?",
+        a: `
+          <ul>
+            <li>Dificultad de eliminación y efecto negativo sobre la productividad del cultivo.</li>
+            <li>Larga vida y latencia (dormición) de las semillas en el banco del suelo.</li>
+            <li>Rápido crecimiento vegetativo y rusticidad.</li>
+            <li>Producción alta y continua de semillas.</li>
+            <li>Estructuras adaptadas para dispersarse a corta y larga distancia (viento, agua, animales, maquinaria).</li>
+          </ul>
+        `
+      },
+      {
+        id: "malezas-4",
+        topic: "Malezas",
+        q: "4. Nombra tres malezas de ciclo invernal y tres de ciclo estival (nombre vulgar).",
+        a: `
+          <table>
+            <thead>
+              <tr><th>Malezas Invernales</th><th>Malezas Estivales (Verano)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Cardo asnal</td><td>Yuyo colorado</td></tr>
+              <tr><td>Nabo</td><td>Amor seco</td></tr>
+              <tr><td>Mostacilla</td><td>Bejuco</td></tr>
+            </tbody>
+          </table>
+        `
+      },
+
+      // TEMA 8: GIRASOL
+      {
+        id: "girasol-1",
+        topic: "Girasol",
+        q: "1. ¿Qué es el Complejo Oleaginoso y por qué se caracteriza?",
+        a: `<p>Abarca la producción, industrialización y comercialización de granos oleaginosos, constituyendo el <strong>principal bloque exportador de la economía nacional</strong>. La industria local se caracteriza por su tecnología avanzada de alta complejidad y por la producción y comercio mundial de aceites y <strong>pellets de girasol</strong> (principal subproducto de la molienda), siendo Argentina uno de los mayores exportadores mundiales.</p>`
+      },
+      {
+        id: "girasol-2",
+        topic: "Girasol",
+        q: "2. ¿Cuáles son los requerimientos del cultivo de girasol respecto a suelo, agua y temperatura?",
+        a: `
+          <ul>
+            <li><strong>Suelo:</strong> Profundos, bien drenados y sin impedimentos físicos (capas compactadas) que limiten su raíz pivotante.</li>
+            <li><strong>Temperatura:</strong> Amplio margen térmico, con rango óptimo de crecimiento entre <strong>17 °C y 30 °C</strong>.</li>
+            <li><strong>Agua:</strong> Consume importantes cantidades durante el crecimiento activo y especialmente desde la formación del capítulo hasta el llenado. Es clave evitar estrés hídrico en <strong>floración y llenado</strong>, ya que define el rinde y el contenido de aceite.</li>
+          </ul>
+        `
+      },
+      {
+        id: "girasol-3",
+        topic: "Girasol",
+        q: "3. ¿Qué hongo produce la Podredumbre de tallo y capítulo? ¿Qué son los esclerocios y qué perjuicios ocasiona la enfermedad?",
+        a: `
+          <ul>
+            <li><strong>Hongo causal:</strong> <em>Sclerotinia sclerotiorum</em>.</li>
+            <li><strong>Esclerocios y características:</strong> Estructuras de resistencia (masas compactas de micelio) que permiten al hongo sobrevivir en el suelo o mezclados con los granos durante varios años. Son <strong>negros por fuera y blancos por dentro</strong>, duros, irregulares y de tamaño variable (similares a excrementos de roedor).</li>
+            <li><strong>Perjuicios:</strong> Pérdida de rendimiento por destrucción/caída de capítulos, pérdida de calidad comercial por cuerpos extraños y aumento de la <strong>acidez de la materia grasa</strong>.</li>
+          </ul>
+        `
+      },
+
+      // TEMA 9: POROTO
+      {
+        id: "poroto-1",
+        topic: "Poroto",
+        q: "1. Describe el origen del poroto y por qué se caracteriza.",
+        a: `
+          <p><strong>Origen:</strong> Especie anual originaria de América (Mesoamérica y Sudamérica), domesticada hace miles de años (restos arqueológicos de ~9.000 años en Huachichocana, norte argentino, y ~8.000 años en Perú).</p>
+          <p><strong>Características:</strong> Leguminosa que produce semillas dentro de vainas y fija nitrógeno atmosférico. Se consume tanto en vaina verde como en grano fresco o seco, destacándose nutricionalmente por su alto contenido de <strong>proteínas</strong>, vitaminas del complejo B, hierro, calcio, potasio y fósforo, y bajo aporte de sodio.</p>
+        `
+      },
+      {
+        id: "poroto-2",
+        topic: "Poroto",
+        q: "2. ¿Cuál es la principal característica del mercado del poroto en Argentina?",
+        a: `
+          <p>Su <strong>falta de transparencia</strong>, ya que no existen precios de pizarra ni precios de referencia confiables. Se suman:</p>
+          <ul>
+            <li>Falta de asociación entre los productores.</li>
+            <li>Deficiencias en la comercialización (es un cultivo casi exclusivamente de exportación con muy bajo consumo interno).</li>
+            <li>Carencias técnicas en la tipificación de calidad para una clara identificación del producto.</li>
+          </ul>
+        `
+      },
+      {
+        id: "poroto-3",
+        topic: "Poroto",
+        q: "3. ¿Con qué otros nombres se conoce al poroto?",
+        a: `<p>Según el país o región se lo conoce como <strong>judías, habas, habichuelas o frijoles</strong>.</p>`
+      },
+
+      // TEMA 10: COLZA
+      {
+        id: "colza-1",
+        topic: "Colza",
+        q: "1. ¿Qué es la canola o colza doble-cero (“00”) y por qué se caracteriza?",
+        a: `<p>Son variedades mejoradas genéticamente que presentan <strong>bajo contenido de ácido erúcico</strong> (en el aceite) y <strong>bajo contenido de glucosinolatos</strong> (en la harina), compuestos responsables del olor/sabor desagradable de la colza tradicional y de trastornos nutricionales en humanos y animales.</p>`
+      },
+      {
+        id: "colza-2",
+        topic: "Colza",
+        q: "2. ¿Cuáles son las características del aceite y de la harina de colza/canola?",
+        a: `
+          <div class="grid-2">
+            <div class="box">
+              <strong>Aceite de colza / canola</strong>
+              Excelente calidad nutricional para consumo humano: bajo ácido erúcico, muy bajo porcentaje de grasas saturadas (~7%) y alta concentración de ácidos grasos insaturados, especialmente <strong>Omega 9</strong> (reduce colesterol LDL y mantiene HDL), además de Omega 3 y Omega 6.
+            </div>
+            <div class="box">
+              <strong>Harina de colza / canola</strong>
+              Alto valor nutricional y proteico (comparable con la harina de soja) y bajo nivel de glucosinolatos, por lo que se emplea como suplemento proteico en raciones animales.
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "colza-3",
+        topic: "Colza",
+        q: "3. ¿Por qué el cultivo de colza no se ha difundido ampliamente en Argentina?",
+        a: `
+          <ul>
+            <li>Falta de información sobre manejo, comportamiento y fertilización de cultivares.</li>
+            <li>Dificultades en el manipuleo durante cosecha y poscosecha (semilla esférica y minúscula, pérdidas por desgrane y escasez de equipos recolectores adecuados).</li>
+            <li>Escaso asesoramiento en el acopio y comercialización.</li>
+            <li>Baja productividad física por hectárea y precios poco competitivos frente al trigo.</li>
+          </ul>
+          <div class="tip"><strong>Tip rápido de examen:</strong> Recordá las 4 áreas: 1) Manejo/info, 2) Cosecha/poscosecha (semilla chica), 3) Acopio/comercialización y 4) Rentabilidad frente al trigo.</div>
+        `
+      },
+
+      // TEMA 11: BIOCOMBUSTIBLES
+      {
+        id: "bio-1",
+        topic: "Biocombustibles",
+        q: "1. Define biocombustibles y explica por qué existe un gran interés actual por ellos.",
+        a: `
+          <p><strong>Definición:</strong> Combustibles sólidos, líquidos o gaseosos producidos a partir de <strong>biomasa</strong> (materia orgánica de origen vegetal o animal).</p>
+          <p><strong>Motivos del interés actual:</strong> Agotamiento y volatilidad del precio del petróleo, diversificación de la matriz energética (seguridad energética), reducción de emisiones contaminantes y agregado de valor en origen a la producción agropecuaria (ej. complejo sojero en Santa Fe).</p>
+        `
+      },
+      {
+        id: "bio-2",
+        topic: "Biocombustibles",
+        q: "2. ¿Cuáles son las ventajas de los biocombustibles comparados con otras energías?",
+        a: `
+          <ul>
+            <li>Son renovables y biodegradables (no tóxicos).</li>
+            <li>Reducen emisiones de gases de efecto invernadero (GEI), azufre y material particulado.</li>
+            <li>Pueden utilizarse puros o en corte (mezcla) sin modificar sustancialmente los motores actuales ni la red de distribución.</li>
+            <li>Impulsan el desarrollo agroindustrial y el empleo regional.</li>
+          </ul>
+        `
+      },
+      {
+        id: "bio-3",
+        topic: "Biocombustibles",
+        q: "3. ¿Por qué se espera que los biocombustibles crezcan a corto plazo?",
+        a: `
+          <ul>
+            <li>Marcos regulatorios y mandatos de corte obligatorio (leyes que exigen porcentajes mínimos de mezcla en gasoil y naftas).</li>
+            <li>Tecnología madura y disponible comercialmente a escala industrial.</li>
+            <li>Compromisos internacionales de descarbonización (transporte terrestre, aviación/SAF y marítimo).</li>
+          </ul>
+        `
+      },
+      {
+        id: "bio-4",
+        topic: "Biocombustibles",
+        q: "4. ¿Cuál es el origen de los biocombustibles y por qué se afirma que tienen impacto neutro en el CO₂ atmosférico?",
+        a: `
+          <p><strong>Origen:</strong> Provienen de <strong>biomasa reciente</strong> (cultivos oleaginosos, azucareros, amiláceos, residuos forestales o pecuarios), a diferencia de los combustibles fósiles formados hace millones de años.</p>
+          <p><strong>Ciclo cerrado del carbono:</strong> El CO₂ liberado durante su combustión es el mismo que las plantas absorbieron previamente de la atmósfera mediante la <strong>fotosíntesis</strong> al crecer, por lo que no incorpora carbono fósil nuevo al balance atmosférico.</p>
+        `
+      },
+      {
+        id: "bio-5",
+        topic: "Biocombustibles",
+        q: "5. ¿Qué clases de biocombustibles conoces, de dónde se obtienen y a qué combustible fósil reemplazan?",
+        a: `
+          <table>
+            <thead>
+              <tr><th>Biocombustible</th><th>Materia prima / Obtención</th><th>Combustible fósil que reemplaza</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Biodiésel</strong></td><td>Aceites vegetales (soja, colza, palma, girasol) o grasas animales por <em>transesterificación</em>.</td><td>Gasoil / Diésel</td></tr>
+              <tr><td><strong>Bioetanol</strong></td><td>Cultivos azucareros (caña, remolacha) o amiláceos (maíz, sorgo, trigo) por <em>fermentación</em>.</td><td>Nafta / Gasolina</td></tr>
+              <tr><td><strong>Biogás</strong></td><td>Residuos orgánicos, efluentes agroindustriales o estiércol por <em>digestión anaeróbica</em>.</td><td>Gas natural</td></tr>
+            </tbody>
+          </table>
+          <div class="tip"><strong>Nota de examen (Argentina):</strong> El biodiésel se elabora principalmente con aceite de soja (polo industrial en el Gran Rosario) y el bioetanol con caña de azúcar y maíz.</div>
+        `
+      },
+
+      // TEMA 12: MANÍ
+      {
+        id: "mani-1",
+        topic: "Maní",
+        q: "1. ¿Qué posición ocupa Argentina como exportador de maní confitero a nivel mundial y hacia dónde exporta principalmente?",
+        a: `<p>Argentina ocupa el <strong>1.º lugar mundial</strong> como exportador de maní (con fuerte protagonismo del maní confitero y con valor agregado). Su principal destino de exportación es la <strong>Unión Europea</strong>.</p>`
+      },
+      {
+        id: "mani-2",
+        topic: "Maní",
+        q: "2. ¿Cuál es la principal provincia productora de maní y por qué se caracteriza la región?",
+        a: `<p><strong>Córdoba</strong> (con extensión hacia el sur/centro-sur pampeano). Se caracteriza por <strong>suelos francos a franco-arenosos</strong> (que facilitan el arrancado e invertido sin exceso de tierra adherida), rotaciones con soja y maíz, y un complejo agroindustrial altamente concentrado.</p>`
+      },
+      {
+        id: "mani-3",
+        topic: "Maní",
+        q: "3. ¿Por qué el daño por helada es de los que más deteriora la calidad de la cosecha de maní?",
+        a: `<p>Porque provoca aborto de vainas, semillas vanas/chuzas, arrugamiento y manchas internas/externas, reduce el calibre confitero, eleva los defectos y provoca pérdida de poder germinativo.</p>`
+      },
+      {
+        id: "mani-4",
+        topic: "Maní",
+        q: "4. ¿Por qué las lluvias son tan perjudiciales hacia el final del período de cosecha?",
+        a: `<p>Favorecen la germinación en vaina/caja, el manchado del tegumento, el desprendimiento de vainas (pérdidas al arrancar), dificultades de secado/trilla y el ataque de hongos como <em>Aspergillus</em> (con riesgo de contaminación por <strong>aflatoxinas</strong>).</p>`
+      },
+      {
+        id: "mani-5",
+        topic: "Maní",
+        q: "5. ¿Cómo reconocerías el momento adecuado para realizar la cosecha de maní?",
+        a: `<p>Evaluando la <strong>madurez fisiológica</strong> del lote (porcentaje de vainas maduras que al abrirse muestran la cara interna oscura/marronácea y tegumento rosado bien definido), junto con humedad manejable y pronóstico seco para minimizar pérdidas de arrancado.</p>`
+      },
+
+      // TEMA 13: SOJA
+      {
+        id: "soja-1",
+        topic: "Soja",
+        q: "1. ¿Qué es la soja RR, qué tolera y cuáles son sus ventajas?",
+        a: `<p><strong>Soja RR (Roundup Ready):</strong> Variedad transgénica tolerante al herbicida <strong>glifosato</strong>. Sus ventajas son el control amplio de malezas post-emergentes, simplicidad de manejo y menor competencia inicial.</p>`
+      },
+      {
+        id: "soja-2",
+        topic: "Soja",
+        q: "2. ¿Qué es la Soja Intacta RR2 Pro y en qué supera a la Soja RR tradicional?",
+        a: `<p>Es un evento biotecnológico apilado que combina tolerancia a glifosato con protección contra insectos lepidópteros (<strong>proteína Bt</strong>) y mayor potencial de rendimiento.</p><p><strong>Supera a la RR tradicional en:</strong> Control integrado de orugas defoliadoras y vaineras (reduciendo aplicaciones de insecticidas) y mayor rendimiento/estabilidad productiva.</p>`
+      },
+      {
+        id: "soja-3",
+        topic: "Soja",
+        q: "3. ¿Qué perjuicios origina el ataque de Sclerotinia en soja?",
+        a: `<p>Produce podredumbre húmeda de tallo y ramas, vuelco de plantas, maduración anticipada, granos chuzos/livianos, fuerte caída de rendimiento y contaminación del grano con <strong>esclerocios</strong> (cuerpos de resistencia que dificultan la limpieza y perpetúan el inóculo en el lote).</p>`
+      },
+      {
+        id: "soja-4",
+        topic: "Soja",
+        q: "4. ¿En qué consiste la inoculación de soja, cómo se realiza y qué son los rizobios y nódulos?",
+        a: `
+          <ul>
+            <li><strong>Inoculación:</strong> Aplicación de bacterias fijadoras en la semilla (o surco) para lograr la <strong>Fijación Biológica de Nitrógeno (FBN)</strong>, reduciendo la necesidad de fertilización nitrogenada.</li>
+            <li><strong>Práctica:</strong> Tratamiento cuidadoso a la sombra con protectores y curasemillas compatibles, sembrando rápidamente para preservar la viabilidad bacteriana.</li>
+            <li><strong>Rizobios:</strong> Bacterias del suelo (ej. <em>Bradyrhizobium japonicum</em>) que infectan los pelos radicales.</li>
+            <li><strong>Nódulos:</strong> Estructuras formadas en las raíces donde habitan los rizobios y transforman el N₂ atmosférico en formas asimilables para la planta.</li>
+          </ul>
+        `
+      },
+      {
+        id: "soja-5",
+        topic: "Soja",
+        q: "5. Define grano verde en soja, clasifica sus causas y explica sus perjuicios en almacenamiento e industrialización.",
+        a: `
+          <p><strong>Definición:</strong> Grano con coloración verdosa manifiesta por retención de clorofila e interrupción de la madurez fisiológica.</p>
+          <ul>
+            <li><strong>Causas:</strong>
+              <ul>
+                <li><em>Fisiológicas/ambientales:</em> Golpe de calor, sequía en llenado o heladas tempranas.</li>
+                <li><em>Sanitarias:</em> Ataque de chinches o enfermedades de fin de ciclo.</li>
+                <li><em>De manejo:</em> Cosecha anticipada o aplicación inadecuada de desecantes.</li>
+              </ul>
+            </li>
+            <li><strong>Perjuicios en almacenamiento:</strong> Mayor inestabilidad biológica y riesgo de calentamiento o deterioro en el silo.</li>
+            <li><strong>Perjuicios en industrialización:</strong> Aceite con coloración verdosa difícil de blanquear (mayor costo de refinación) y castigo comercial/grado.</li>
+          </ul>
+        `
+      },
+
+      // TEMA 14: LEY DE SEMILLAS
+      {
+        id: "ley-1",
+        topic: "Ley de Semillas",
+        q: "1. ¿Cuál es la diferencia comercial y legal entre grano y semilla?",
+        a: `
+          <div class="grid-2">
+            <div class="box"><strong>Grano</strong>Destino comercial/industrial (molienda, exportación, consumo); se evalúa por estándares de calidad física y comercial.</div>
+            <div class="box"><strong>Semilla</strong>Destino reproductivo/siembra; exige identidad varietal, pureza física/genética y poder germinativo fiscalizado.</div>
+          </div>
+        `
+      },
+      {
+        id: "ley-2",
+        topic: "Ley de Semillas",
+        q: "2. Define Semilla y Creación Fitogenética (Ley 20.247).",
+        a: `
+          <ul>
+            <li><strong>Semilla:</strong> Todo órgano vegetal (simiente, tubérculo, bulbo, estaca, etc.) destinado a la propagación o multiplicación de una especie.</li>
+            <li><strong>Creación fitogenética:</strong> Toda variedad o cultivar obtenido por descubrimiento o mejoramiento genético que posea caracteres distintivos, homogéneos y estables, susceptible de inscripción y protección registral.</li>
+          </ul>
+        `
+      },
+      {
+        id: "ley-3",
+        topic: "Ley de Semillas",
+        q: "3. ¿Qué es el INASE y cuáles son sus tres objetivos básicos?",
+        a: `
+          <p><strong>INASE (Instituto Nacional de Semillas):</strong> Organismo nacional de aplicación de la Ley de Semillas y Creaciones Fitogenéticas (Ley 20.247).</p>
+          <ol>
+            <li>Promover una eficiente actividad de producción y comercialización de semillas.</li>
+            <li>Asegurar a los productores agrarios la identidad y calidad de la simiente que adquieren.</li>
+            <li>Proteger la propiedad de las creaciones fitogenéticas.</li>
+          </ol>
+        `
+      }
+    ];
+
+    const TOPICS = [
+      "Todos",
+      "Trigo",
+      "Malezas",
+      "Girasol",
+      "Poroto",
+      "Colza",
+      "Biocombustibles",
+      "Maní",
+      "Soja",
+      "Ley de Semillas"
+    ];
+
+    let activeTopic = "Todos";
+    let hideAnswers = false;
+    let items = [...DATA];
+    let learned = new Set(JSON.parse(localStorage.getItem("pg_tp2_learned") || "[]"));
+
+    const container = document.getElementById("cardsContainer");
+    const chipsWrap = document.getElementById("topicChips");
+    const searchInput = document.getElementById("searchInput");
+
+    function saveProgress() {
+      localStorage.setItem("pg_tp2_learned", JSON.stringify([...learned]));
+      const total = DATA.length;
+      const done = learned.size;
+      document.getElementById("progressText").textContent = `Aprendidas: ${done} / ${total}`;
+      document.getElementById("progressFill").style.width = `${Math.round((done / total) * 100)}%`;
+    }
+
+    function renderChips() {
+      chipsWrap.innerHTML = TOPICS.map(t => `
+        <button class="chip ${t === activeTopic ? "active" : ""}" data-topic="${t}">${t}</button>
+      `).join("");
+      chipsWrap.querySelectorAll(".chip").forEach(btn => {
+        btn.onclick = () => {
+          activeTopic = btn.dataset.topic;
+          renderChips();
+          renderCards();
+        };
+      });
+    }
+
+    function renderCards() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = items.filter(item => {
+        const matchTopic = activeTopic === "Todos" || item.topic === activeTopic;
+        const matchText = !q || item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q);
+        return matchTopic && matchText;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty">No se encontraron preguntas con ese filtro.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isLearned = learned.has(item.id);
+        return `
+          <article class="card ${isLearned ? "learned" : ""}">
+            <div class="card-top">
+              <span class="badge">${item.topic}</span>
+              <div style="display:flex;gap:10px;align-items:center;">
+                ${hideAnswers ? `<button class="btn" style="padding:3px 9px;font-size:0.78rem;" onclick="this.closest('.card').querySelector('.answer').classList.toggle('hidden')">Ver / Ocultar</button>` : ""}
+                <label class="check-label">
+                  <input type="checkbox" ${isLearned ? "checked" : ""} data-id="${item.id}" />
+                  Sabida
+                </label>
+              </div>
+            </div>
+            <h2 class="question">${item.q}</h2>
+            <div class="answer ${hideAnswers ? "hidden" : ""}">${item.a}</div>
+          </article>
+        `;
+      }).join("");
+
+      container.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+        chk.onchange = () => {
+          if (chk.checked) learned.add(chk.dataset.id);
+          else learned.delete(chk.dataset.id);
+          saveProgress();
+          renderCards();
+        };
+      });
+    }
+
+    document.getElementById("toggleAllBtn").onclick = (e) => {
+      hideAnswers = !hideAnswers;
+      e.target.textContent = hideAnswers ? "Mostrar todas las respuestas" : "Ocultar respuestas (Modo Examen)";
+      renderCards();
+    };
+
+    document.getElementById("shuffleBtn").onclick = () => {
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      renderCards();
+    };
+
+    document.getElementById("resetProgressBtn").onclick = () => {
+      learned.clear();
+      saveProgress();
+      renderCards();
+    };
+
+    searchInput.oninput = renderCards;
+
+    renderChips();
+    saveProgress();
+    renderCards();
+  </script>
+</body>
+</html>
