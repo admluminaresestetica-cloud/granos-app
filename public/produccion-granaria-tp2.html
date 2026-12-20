@@ -3,870 +3,1122 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TP N.º 2: Producción Granaria — Perito Clasificador de Granos</title>
+  <title>Prod. Granaria TP 2 — Guía Interactiva</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --primary: #1e4d3b;
-      --primary-light: #2b6e55;
-      --accent: #d97706;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #d1d5db;
-      --ok-bg: #ecfdf5;
-      --ok-border: #10b981;
-      --ok-text: #065f46;
-      --soft-bg: #f8fafc;
+      --bg: #f4f7f4;
+      --surface: #ffffff;
+      --text: #142419;
+      --muted: #55695c;
+      --border: #dce5de;
+      --primary: #15803d;
+      --primary-dark: #14532d;
+      --primary-soft: #dcfce7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
     }
-
-    * {
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      padding: 16px 14px 48px;
+      position: relative;
+      min-height: 100vh;
     }
-
-    .container {
-      max-width: 900px;
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='160'%3E%3Ctext x='20' y='85' fill='%2394a3b8' fill-opacity='0.22' font-family='sans-serif' font-weight='700' font-size='15' transform='rotate(-22 130 80)'%3ECreado por Bruno M%3C/text%3E%3C/svg%3E");
+    }
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
       margin: 0 auto;
     }
-
-    header {
-      background: var(--primary);
-      color: #ffffff;
-      padding: 20px 24px;
-      border-radius: 12px 12px 0 0;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #e6ede7;
+      padding: 5px;
+      border-radius: 14px;
+      gap: 6px;
+      margin-bottom: 14px;
     }
-
-    header h1 {
-      margin: 0;
-      font-size: 1.25rem;
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 11px 10px;
+      border-radius: 10px;
       font-weight: 700;
-    }
-
-    header p {
-      margin: 4px 0 0;
-      font-size: 0.88rem;
-      opacity: 0.92;
-    }
-
-    .badge {
-      background: rgba(255, 255, 255, 0.16);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-weight: 600;
       font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
     }
-
-    .card {
-      background: var(--card);
-      padding: 24px;
-      border-radius: 0 0 12px 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     }
-
-    .toolbar {
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 16px;
-      margin-bottom: 20px;
-      border-bottom: 1px solid var(--border);
+      gap: 7px;
+      margin-bottom: 12px;
     }
-
-    .toolbar-left {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      flex: 1;
-    }
-
-    input[type="search"], select {
-      padding: 9px 12px;
-      border-radius: 8px;
+    .chip {
       border: 1px solid var(--border);
-      font-size: 0.92rem;
-      background: #ffffff;
-    }
-
-    input[type="search"] {
-      min-width: 220px;
-      flex: 1;
-      max-width: 340px;
-    }
-
-    button {
-      padding: 8px 13px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #f9fafb;
+      background: #f3f6f4;
       color: var(--text);
-      font-size: 0.88rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
     }
-
-    button:hover {
-      background: #f3f4f6;
-    }
-
-    button.primary {
+    .chip.active {
       background: var(--primary);
-      color: #ffffff;
+      color: #fff;
       border-color: var(--primary);
     }
-
-    button.primary:hover {
-      background: var(--primary-light);
+    .chip.review-active {
+      background: var(--warn);
+      color: #fff;
+      border-color: var(--warn);
     }
-
-    .topic-section {
-      margin-bottom: 26px;
-    }
-
-    .topic-header {
+    .toolbar {
       display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 0 0 14px;
-      padding-bottom: 8px;
-      border-bottom: 2px solid var(--primary);
-      color: var(--primary);
-      font-size: 1.1rem;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-
-    .topic-pill {
-      background: var(--accent);
-      color: #ffffff;
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 2px 9px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .qa-card {
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 14px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 15px 18px;
-      margin-bottom: 12px;
-      background: var(--soft-bg);
+      font-size: 0.9rem;
+      outline: none;
     }
-
-    .qa-card.studied {
-      background: var(--ok-bg);
-      border-color: var(--ok-border);
+    .search-input:focus { border-color: var(--primary); }
+    .tool-btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
     }
-
-    .qa-top {
+    .tool-btn:hover { background: #f3f6f4; }
+    .status-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 7px;
+      background: #dfe7e1;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.035);
+      margin-bottom: 14px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .badges { display: flex; gap: 8px; align-items: center; }
+    .id-pill {
+      background: #eef3ef;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .topic-pill {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .repasar-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .repasar-btn.marked {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      color: #92400e;
+    }
+    .q-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+      line-height: 1.45;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .opt-btn {
+      display: flex;
       align-items: flex-start;
       gap: 12px;
-    }
-
-    .question {
-      font-weight: 700;
-      margin: 0;
-      font-size: 0.98rem;
-      color: #111827;
-    }
-
-    .qa-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 0.8rem;
-      border-radius: 6px;
-    }
-
-    .answer-box {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed #cbd5e1;
-      font-size: 0.94rem;
-    }
-
-    .answer-box.hidden {
-      display: none;
-    }
-
-    .answer-box p {
-      margin: 6px 0;
-    }
-
-    .answer-box ul, .answer-box ol {
-      margin: 6px 0;
-      padding-left: 20px;
-    }
-
-    .answer-box li {
-      margin-bottom: 4px;
-    }
-
-    table {
       width: 100%;
-      border-collapse: collapse;
-      margin: 10px 0;
-      background: #ffffff;
-      font-size: 0.88rem;
-    }
-
-    th, td {
-      border: 1px solid var(--border);
-      padding: 8px 10px;
       text-align: left;
-      vertical-align: top;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-
-    th {
-      background: #eef2f6;
-      color: #111827;
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f8fcf9;
+    }
+    .opt-letter {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #eef3ef;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .opt-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .opt-btn.selected .opt-letter {
+      background: var(--primary);
+      color: #fff;
+    }
+    .opt-btn.correct {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .opt-btn.correct .opt-letter {
+      background: var(--primary);
+      color: #fff;
+    }
+    .opt-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+    .opt-btn.wrong .opt-letter {
+      background: var(--danger);
+      color: #fff;
+    }
+    .explain-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f4f8f5;
+      border-left: 4px solid var(--primary);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .nav-btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
       font-weight: 700;
-    }
-
-    .tip {
-      background: #fffbeb;
-      border-left: 4px solid var(--accent);
-      padding: 8px 12px;
-      border-radius: 6px;
-      margin-top: 8px;
       font-size: 0.88rem;
+      cursor: pointer;
     }
-
-    .empty-msg {
+    .nav-btn.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .nav-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .flash-answer {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f4f8f5;
+      border: 1px solid #cce3d2;
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+    .exam-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--primary-soft);
+      border: 1px solid #a7f3d0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .result-box {
       text-align: center;
-      color: var(--muted);
-      padding: 28px 12px;
-      font-size: 0.95rem;
+      padding: 22px;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      margin-bottom: 16px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Trabajo Práctico N.º 2: Producción Granaria</h1>
-        <p>Guía de estudio y repaso — Perito Clasificador de Granos</p>
-      </div>
-      <div class="badge">Repasadas: <span id="studiedCount">0</span> / <span id="totalCount">0</span></div>
-    </header>
-
-    <div class="card">
-      <div class="toolbar">
-        <div class="toolbar-left">
-          <input
-            type="search"
-            id="searchInput"
-            placeholder="Buscar palabra clave (ej: trigo, panza blanca, soja RR, INASE...)"
-            oninput="renderContent()"
-          />
-          <select id="topicFilter" onchange="renderContent()">
-            <option value="ALL">Todos los temas</option>
-          </select>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" onclick="setAllAnswers(false)">Ocultar respuestas (modo test)</button>
-          <button type="button" class="primary" onclick="setAllAnswers(true)">Mostrar todas</button>
-        </div>
-      </div>
-
-      <div id="contentContainer"></div>
+  <div class="app">
+    <div class="mode-tabs">
+      <button class="mode-btn" data-mode="flash">Tarjetas de Memoria</button>
+      <button class="mode-btn active" data-mode="practice">Práctica Múltiple Opción</button>
+      <button class="mode-btn" data-mode="exam">Simulacro Examen</button>
     </div>
+
+    <div class="panel" id="filterPanel">
+      <div class="chips" id="chipsContainer"></div>
+      <div class="toolbar">
+        <input type="search" class="search-input" id="searchInput" placeholder="Buscar palabra clave (ej. panza blanca, fusariosis, esclerocios, canola, INASE)..." />
+        <button class="tool-btn" id="shuffleBtn">Rotar Preguntas y Opciones</button>
+        <button class="tool-btn" id="resetMarksBtn">Reiniciar marcas</button>
+      </div>
+    </div>
+
+    <div id="statusSection">
+      <div class="status-row">
+        <span id="counterText">Pregunta 1 de 33 (ID #1)</span>
+        <span id="scoreText">Aciertos en práctica: 0 / 0</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div id="mainContent"></div>
   </div>
 
   <script>
-    const TOPICS = [
+    const QUESTIONS = [
+      // TEMA 6: TRIGO
       {
-        id: "trigo",
-        tag: "Tema N.º 6",
-        title: "Tema N.º 6: Trigo",
-        items: [
-          {
-            id: "t1",
-            q: "1. ¿Por qué las regiones trigueras no están delimitadas por provincias?",
-            aHtml: `
-              <p>Porque el cultivo de trigo depende de <strong>factores naturales</strong> (clima, suelo y relieve), los cuales no coinciden con los límites políticos creados por el hombre. Se organizan por <strong>zonas agroecológicas</strong> según las condiciones ambientales donde el cultivo se adapta mejor.</p>
-            `
-          },
-          {
-            id: "t2",
-            q: "2. Fisiopatías: granos panza blanca, chuzos, helados y lavados. ¿Cómo se reconocen a simple vista, qué causas los producen y cuáles son las características internas del panza blanca?",
-            aHtml: `
-              <table>
-                <thead>
-                  <tr>
-                    <th>Fisiopatía</th>
-                    <th>Reconocimiento a simple vista</th>
-                    <th>Causa</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>A. Panza blanca</strong></td>
-                    <td>Mancha amarillo-opaca en la superficie del grano.</td>
-                    <td>Deficiencia de nitrógeno en el suelo y clima fresco/húmedo en el llenado.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>B. Granos chuzos</strong></td>
-                    <td>Granos flacos, arrugados, pequeños y de poco peso.</td>
-                    <td>Golpes de calor y vientos secantes en la maduración que cortan el llenado.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>C. Granos helados</strong></td>
-                    <td>Color violáceo/verdoso y concavidades o caras contraídas.</td>
-                    <td>Heladas tardías que deshidratan y congelan las células del grano en formación.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>D. Granos lavados</strong></td>
-                    <td>Color claro, rugosos y pérdida del brillo natural (aspecto mate).</td>
-                    <td>Lluvias abundantes en pre-cosecha (ciclos repetidos de hidratación y secado).</td>
-                  </tr>
-                </tbody>
-              </table>
-              <p><strong>Características internas del panza blanca:</strong> Endospermo harinoso, opaco y poroso (baja proteína y menor calidad de gluten).</p>
-            `
-          },
-          {
-            id: "t3",
-            q: "3. Fusariosis: ¿Con qué otro nombre se conoce a la enfermedad? ¿Qué condiciones favorecen su aparición? ¿Cómo se llama el grano afectado y qué características presenta? ¿Qué problemas ocasiona en la molienda?",
-            aHtml: `
-              <ul>
-                <li><strong>Otro nombre:</strong> Golpe blanco o Fusariosis de la espiga.</li>
-                <li><strong>Condiciones favorables:</strong> Días seguidos con alta humedad (lluvias o garúas continuas, rocío prolongado) y temperaturas templadas a cálidas (20 °C a 25 °C).</li>
-                <li><strong>Momento crítico:</strong> Durante el período de floración (antesis) del trigo.</li>
-                <li><strong>Grano afectado:</strong> Grano fusarioso (o chuzo rosado/blanquecino); se ve liviano, arrugado, de aspecto yesoso/opaco y en ocasiones con tonalidad rosada.</li>
-                <li><strong>Problemas en la molienda:</strong> Puede contaminar la harina con <strong>micotoxinas</strong> (como DON / vomitoxina), reduce el rendimiento y la calidad panadera, y genera descuentos o rechazo comercial.</li>
-              </ul>
-            `
-          },
-          {
-            id: "t4",
-            q: "4. Carbón hediondo: ¿Con qué otro nombre se conoce? ¿Qué condiciones favorecen su aparición? Características de la planta afectada, diferencia con punta negra y problemas en la molienda.",
-            aHtml: `
-              <ul>
-                <li><strong>Otro nombre:</strong> <em>Tilletia caries</em>.</li>
-                <li><strong>Condiciones favorables:</strong> Temperaturas frescas en el suelo al germinar/emerger (aprox. 5 °C–15 °C, óptimo 9 °C–10 °C), siembras tempranas, humedad suficiente en el suelo y semilla infectada sin curar.</li>
-                <li><strong>Planta afectada:</strong> Espiga más erguida, con glumas algo más abiertas y tono verde oscuro o azulado antes de madurar. Granos más cortos, oscuros y gruesos, rellenos de esporas negras del hongo.</li>
-                <li><strong>Grano con carbón vs. punta negra:</strong> En el <strong>carbón</strong> (<em>Tilletia spp.</em>) todo el interior es reemplazado por una masa negra de esporas con olor fétido. En la <strong>punta negra</strong> solo hay un oscurecimiento superficial (marrón/negro) en la zona del germen/extremo del grano.</li>
-                <li><strong>Problemas en la molienda:</strong> Oscurece la harina y quita blancura/calidad visual, aporta mal olor y sabor, genera riesgo de explosión de polvo en el molino y provoca descuentos o rechazo comercial.</li>
-              </ul>
-            `
-          }
-        ]
+        id: 1,
+        topic: "Trigo",
+        q: "¿Por qué las regiones trigueras no están delimitadas por fronteras provinciales?",
+        options: [
+          "Porque dependen de factores naturales (clima, suelo y relieve) que no coinciden con los límites políticos, organizándose por zonas agroecológicas.",
+          "Porque el trigo se cultiva únicamente en una sola provincia argentina.",
+          "Porque las leyes provinciales prohíben delimitar zonas agrícolas.",
+          "Porque todos los suelos del país tienen exactamente el mismo régimen de lluvias."
+        ],
+        correct: 0,
+        detail: "El cultivo de trigo responde a clima, suelo y relieve (zonas agroecológicas), independientes de las divisiones políticas."
       },
       {
-        id: "malezas",
-        tag: "Tema N.º 7",
-        title: "Tema N.º 7: Malezas",
-        items: [
-          {
-            id: "mal1",
-            q: "1. Elabora una definición de malezas.",
-            aHtml: `
-              <p>Todas aquellas plantas que compiten con los cultivos y reducen tanto los rendimientos como la calidad de la cosecha, obstaculizando además la recolección de la misma.</p>
-            `
-          },
-          {
-            id: "mal2",
-            q: "2. Enumera perjuicios que ocasionan las malezas durante el cultivo, cosecha y poscosecha.",
-            aHtml: `
-              <ul>
-                <li><strong>Cultivo:</strong> Compiten por luz, agua, espacio y nutrientes; además pueden ser hospederas de plagas y enfermedades.</li>
-                <li><strong>Cosecha:</strong> Dificultan el funcionamiento de las cosechadoras produciendo el empaste de las maquinarias.</li>
-                <li><strong>Poscosecha:</strong> Aportan mayor humedad a la muestra (favoreciendo calentamiento y hongos en almacenamiento) y deprecian comercialmente la mercadería por cuerpos extraños, impurezas o compuestos tóxicos.</li>
-              </ul>
-            `
-          },
-          {
-            id: "mal3",
-            q: "3. ¿Cuáles son las características más comunes que identifican a las malezas?",
-            aHtml: `
-              <ul>
-                <li>Dificultad de eliminación y efecto negativo sobre la productividad del cultivo.</li>
-                <li>Larga vida y latencia de sus semillas.</li>
-                <li>Rápido crecimiento vegetativo.</li>
-                <li>Producción alta y continua de semillas.</li>
-                <li>Adaptación para dispersarse a corta y larga distancia.</li>
-              </ul>
-            `
-          },
-          {
-            id: "mal4",
-            q: "4. Nombrá tres malezas de ciclo invernal y tres de ciclo estival (solo nombre vulgar).",
-            aHtml: `
-              <table>
-                <thead>
-                  <tr>
-                    <th>Invernales</th>
-                    <th>Estivales (verano)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Cardo asnal</td>
-                    <td>Yuyo colorado</td>
-                  </tr>
-                  <tr>
-                    <td>Nabo</td>
-                    <td>Amor seco</td>
-                  </tr>
-                  <tr>
-                    <td>Mostacilla</td>
-                    <td>Bejuco</td>
-                  </tr>
-                </tbody>
-              </table>
-            `
-          }
-        ]
+        id: 2,
+        topic: "Trigo",
+        q: "¿Cómo se reconoce el grano 'panza blanca' en trigo, qué lo causa y cuál es su característica interna?",
+        options: [
+          "Color violáceo con caras contraídas por heladas tardías y endospermo vítreo duro.",
+          "Mancha amarillo-opaca superficial; causada por deficiencia de Nitrógeno y clima fresco/húmedo en llenado; internamente presenta endospermo harinoso, opaco y poroso (baja proteína/gluten).",
+          "Grano flaco y arrugado causado por golpes de calor en maduración.",
+          "Color claro sin brillo causado únicamente por lluvias en precosecha."
+        ],
+        correct: 1,
+        detail: "Panza blanca: mancha amarillo-opaca; falta de N y clima fresco/húmedo en llenado; interior harinoso/poroso con menor proteína y calidad panadera."
       },
       {
-        id: "girasol",
-        tag: "Tema N.º 8",
-        title: "Tema N.º 8: Girasol",
-        items: [
-          {
-            id: "g1",
-            q: "1. ¿Qué es el Complejo Oleaginoso y por qué se caracteriza?",
-            aHtml: `
-              <p>Abarca la producción, industrialización y comercialización de granos oleaginosos, siendo el principal bloque exportador de la economía nacional. La industria local se caracteriza por su tecnología avanzada y de alta complejidad, y por la gran producción y comercio mundial de aceites y pellets de girasol (principal subproducto de la molienda).</p>
-            `
-          },
-          {
-            id: "g2",
-            q: "2. ¿Cuáles son los requerimientos del cultivo respecto a suelo, agua y temperatura?",
-            aHtml: `
-              <ul>
-                <li><strong>Suelo:</strong> Profundos, bien drenados y sin impedimentos físicos (como capas compactadas) que limiten la raíz pivotante.</li>
-                <li><strong>Temperatura:</strong> Amplio margen térmico; rango óptimo de crecimiento entre <strong>17 °C y 30 °C</strong>.</li>
-                <li><strong>Agua:</strong> Consume cantidades importantes en crecimiento activo y especialmente desde la formación del capítulo hasta el llenado de granos. Es clave evitar estrés hídrico en floración y llenado para proteger rendimiento y aceite.</li>
-              </ul>
-            `
-          },
-          {
-            id: "g3",
-            q: "3. ¿Qué hongo produce la Podredumbre de tallo y capítulo? ¿Qué son los esclerocios y qué características presentan? ¿Qué perjuicios ocasiona?",
-            aHtml: `
-              <ul>
-                <li><strong>Hongo causal:</strong> <em>Sclerotinia sclerotiorum</em>.</li>
-                <li><strong>Esclerocios:</strong> Estructuras de resistencia (masas compactas de micelio) que permiten sobrevivir en el suelo o mezclados con los granos durante varios años. Son <strong>negros por fuera y blancos por dentro</strong>, duros, de forma irregular y tamaño variable (parecidos a excrementos de roedor).</li>
-                <li><strong>Perjuicios:</strong> Pérdida de producción por destrucción de capítulos, pérdida de calidad por cuerpos extraños y aumento de acidez de la materia grasa.</li>
-              </ul>
-            `
-          }
-        ]
+        id: 3,
+        topic: "Trigo",
+        q: "¿Qué diferencia visual y causal existe entre granos chuzos, helados y lavados?",
+        options: [
+          "Chuzos: flacos/arrugados por golpes de calor y vientos secantes | Helados: violáceo/verdoso con caras contraídas por heladas tardías | Lavados: color claro/mate rugoso por lluvias en precosecha.",
+          "Chuzos: provocados por lluvias | Helados: provocados por sequía | Lavados: provocados por heladas.",
+          "Los tres son causados por hongos del género Tilletia durante la siembra.",
+          "No presentan diferencias visuales ni afectan el peso hectolítrico."
+        ],
+        correct: 0,
+        detail: "Chuzos = golpes de calor/viento secante. Helados = heladas tardías (violáceo/verdoso, concavidades). Lavados = lluvias precosecha (hidratación/secado repetido, aspecto mate)."
       },
       {
-        id: "poroto",
-        tag: "Tema N.º 9",
-        title: "Tema N.º 9: Poroto",
-        items: [
-          {
-            id: "p1",
-            q: "1. Describí el origen del poroto y por qué se caracteriza.",
-            aHtml: `
-              <p><strong>Origen:</strong> Especie anual originaria de América (Mesoamérica y Sudamérica), domesticada hace miles de años (restos de ~9.000 años en Huachichocana, norte de Argentina, y ~8.000 años en Perú).</p>
-              <p><strong>Características:</strong> Leguminosa que produce semillas en vainas. Se consume como vaina verde o grano fresco/seco. Se destaca por su alto contenido de proteínas, fijación de nitrógeno atmosférico, vitaminas del complejo B, hierro, calcio, potasio, fósforo y bajo sodio.</p>
-            `
-          },
-          {
-            id: "p2",
-            q: "2. ¿Cuál es la principal característica del mercado del poroto en el país?",
-            aHtml: `
-              <p>Su <strong>falta de transparencia</strong>, ya que no existen precios de pizarra ni referencias confiables. Se suman la falta de asociación entre productores, deficiencias en la comercialización (casi exclusivamente de exportación con bajo consumo interno) y carencias técnicas en la tipificación de calidad.</p>
-            `
-          },
-          {
-            id: "p3",
-            q: "3. ¿Con qué otros nombres se lo conoce al poroto?",
-            aHtml: `
-              <p>Según país o región: <strong>judías, habas, habichuelas o frijoles</strong>.</p>
-            `
-          }
-        ]
+        id: 4,
+        topic: "Trigo",
+        q: "Fusariosis: ¿Con qué otro nombre se conoce, qué condiciones la favorecen, cómo es el grano afectado y qué problemas ocasiona en la molienda?",
+        options: [
+          "Golpe blanco; alta humedad y 20–25 °C en floración (antesis); produce grano fusariado/chuzo liviano y yesoso-rosado; en molienda baja el rendimiento de harina, degrada el gluten y contamina con micotoxinas (DON).",
+          "Caries del trigo; suelos fríos a 9 °C en siembra; reemplaza el grano por esporas negras con olor a pescado.",
+          "Punta negra; ocurre solo en el silo y únicamente mancha superficialmente el germen.",
+          "Roya amarilla; no afecta la molienda ni la inocuidad alimentaria."
+        ],
+        correct: 0,
+        detail: "Fusariosis (Golpe blanco): humedad continua + 20–25 °C en floración. Grano fusariado: liviano, arrugado, yesoso/rosado. Molienda: micotoxinas (DON/deoxinivalenol), menor extracción de harina blanca y pérdida de fuerza de gluten."
       },
       {
-        id: "colza",
-        tag: "Tema N.º 10",
-        title: "Tema N.º 10: Colza",
-        items: [
-          {
-            id: "c1",
-            q: "1. ¿Qué es la canola o colza doble-cero? ¿Por qué se caracteriza?",
-            aHtml: `
-              <p>Son variedades mejoradas genéticamente (<strong>"00"</strong>) que presentan <strong>bajo contenido de ácido erúcico</strong> (en el aceite) y <strong>bajo contenido de glucosinolatos</strong> (en la harina), evitando los sabores/olores fuertes y los problemas nutricionales de la colza tradicional.</p>
-            `
-          },
-          {
-            id: "c2",
-            q: "2. ¿Cuáles son las características del aceite y la harina de colza?",
-            aHtml: `
-              <ul>
-                <li><strong>Aceite de colza/canola:</strong> Excelente calidad nutricional; bajo ácido erúcico, muy bajas grasas saturadas (~7%) y alta concentración de ácidos grasos insaturados, especialmente <strong>Omega 9</strong> (además de Omega 3 y 6).</li>
-                <li><strong>Harina de colza/canola:</strong> Alto valor nutricional y proteico (comparable a la harina de soja) y bajo nivel de glucosinolatos; se usa como suplemento proteico en alimentación animal.</li>
-              </ul>
-            `
-          },
-          {
-            id: "c3",
-            q: "3. ¿Por qué el cultivo de colza no se ha difundido en Argentina?",
-            aHtml: `
-              <ul>
-                <li>Falta de información sobre manejo, comportamiento y fertilización de cultivares.</li>
-                <li>Dificultades de manipuleo en cosecha y poscosecha (semilla esférica y minúscula, escasez de equipos adecuados).</li>
-                <li>Escaso asesoramiento en acopio y comercialización.</li>
-                <li>Baja productividad física por hectárea y precios poco alentadores frente al trigo.</li>
-              </ul>
-              <div class="tip"><strong>Tip rápido:</strong> 1) Manejo/info, 2) Cosecha/poscosecha (semilla chica), 3) Acopio/comercialización y 4) Rentabilidad frente al trigo.</div>
-            `
-          }
-        ]
+        id: 5,
+        topic: "Trigo",
+        q: "Carbón hediondo (Tilletia caries): ¿Qué diferencia tiene con la punta negra y qué problemas provoca en el molino?",
+        options: [
+          "La punta negra reemplaza todo el grano por polvo negro y el carbón hediondo es solo una mancha superficial.",
+          "El grano con carbón tiene su interior reemplazado por esporas negras con olor fétido (punta negra es solo oscurecimiento superficial en el germen); en molienda oscurece y da mal olor/sabor a la harina, contamina equipos y genera riesgo de explosión de polvo.",
+          "Ambos son defectos puramente genéticos sin impacto comercial.",
+          "El carbón hediondo mejora el color blanco de la harina en molienda."
+        ],
+        correct: 1,
+        detail: "Carbón hediondo: suelo frío (5–15 °C) en germinación y semilla sin curar; espiga más erguida/azulada; grano relleno de esporas fétidas. Molienda: tiñe la harina, aporta olor fétido, riesgo de explosión de polvo y rechazo comercial."
+      },
+
+      // TEMA 7: MALEZAS
+      {
+        id: 6,
+        topic: "Malezas",
+        q: "¿Cuál es la definición agronómica de maleza?",
+        options: [
+          "Cualquier cultivo oleaginoso sembrado en rotación invernal.",
+          "Todas aquellas plantas que compiten con los cultivos, reducen el rendimiento y la calidad de la cosecha, y obstaculizan su recolección.",
+          "Únicamente los hongos parásitos que atacan raíces de cereales.",
+          "Plantas beneficiosas que siempre aumentan la humedad comercial óptima del grano."
+        ],
+        correct: 1,
+        detail: "Malezas: plantas indeseadas que compiten con el cultivo, bajan rinde y calidad y dificultan la cosecha."
       },
       {
-        id: "biocombustibles",
-        tag: "Tema N.º 11",
-        title: "Tema N.º 11: Biocombustibles",
-        items: [
-          {
-            id: "b1",
-            q: "1. Definí biocombustibles. ¿Por qué existe gran interés actualmente?",
-            aHtml: `
-              <p><strong>Definición:</strong> Combustibles sólidos, líquidos o gaseosos producidos a partir de <strong>biomasa</strong> (materia orgánica de origen vegetal o animal).</p>
-              <p><strong>Interés actual:</strong> Agotamiento y volatilidad del petróleo, diversificación de la matriz energética, reducción de emisiones contaminantes y agregado de valor a la producción agropecuaria local (ej. complejo sojero en Santa Fe).</p>
-            `
-          },
-          {
-            id: "b2",
-            q: "2. ¿Cuáles son las ventajas de los biocombustibles comparados con otras energías?",
-            aHtml: `
-              <ul>
-                <li>Renovables y biodegradables (no tóxicos).</li>
-                <li>Reducen emisiones de gases de efecto invernadero (GEI), azufre y partículas.</li>
-                <li>Se pueden usar puros o en corte (mezcla) sin grandes cambios en motores o infraestructura.</li>
-                <li>Impulsan el desarrollo agroindustrial y el empleo regional.</li>
-              </ul>
-            `
-          },
-          {
-            id: "b3",
-            q: "3. ¿Por qué se espera que los biocombustibles crezcan a corto plazo?",
-            aHtml: `
-              <p>Por marcos regulatorios y <strong>mandatos de corte obligatorio</strong> (porcentajes mínimos de mezcla en gasoil y naftas), tecnología industrial ya madura y compromisos internacionales de descarbonización (transporte terrestre, aviación/SAF y marítimo).</p>
-            `
-          },
-          {
-            id: "b4",
-            q: "4. ¿Cuál es el origen de los biocombustibles? ¿Por qué se afirma que no tienen impacto en el CO2 atmosférico?",
-            aHtml: `
-              <p><strong>Origen:</strong> Biomasa reciente (cultivos oleaginosos, azucareros, amiláceos, residuos forestales, agroindustriales o pecuarios), a diferencia de los combustibles fósiles.</p>
-              <p><strong>Ciclo cerrado del carbono:</strong> El CO₂ liberado al quemarlos es el mismo que las plantas absorbieron previamente de la atmósfera mediante fotosíntesis durante su crecimiento, sin incorporar carbono nuevo al ciclo.</p>
-            `
-          },
-          {
-            id: "b5",
-            q: "5. ¿Qué clases de biocombustibles conocés? ¿De dónde se obtiene cada uno y a qué combustible fósil reemplaza?",
-            aHtml: `
-              <table>
-                <thead>
-                  <tr>
-                    <th>Biocombustible</th>
-                    <th>Materia prima / Obtención</th>
-                    <th>Reemplaza a</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>Biodiésel</strong></td>
-                    <td>Aceites vegetales (soja, colza, palma, girasol) o grasas animales por transesterificación.</td>
-                    <td>Gasoil / Diésel</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Bioetanol</strong></td>
-                    <td>Cultivos azucareros (caña, remolacha) o amiláceos (maíz, sorgo, trigo) por fermentación.</td>
-                    <td>Nafta / Gasolina</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Biogás</strong></td>
-                    <td>Residuos orgánicos, efluentes agroindustriales o estiércol por digestión anaeróbica.</td>
-                    <td>Gas natural</td>
-                  </tr>
-                </tbody>
-              </table>
-              <div class="tip"><strong>Nota de examen:</strong> En Argentina, el biodiésel se elabora principalmente a base de aceite de soja (polo clave en el Gran Rosario) y el bioetanol a partir de caña de azúcar y maíz.</div>
-            `
-          }
-        ]
+        id: 7,
+        topic: "Malezas",
+        q: "¿Qué perjuicios causan las malezas durante la cosecha y la poscosecha?",
+        options: [
+          "En cosecha provocan el empaste de las cosechadoras; en poscosecha elevan la humedad de la muestra (favoreciendo calentamiento y hongos) y deprecian el lote por impurezas o compuestos tóxicos.",
+          "Aceleran el secado natural del grano en el silo y mejoran el grado comercial.",
+          "Eliminan las plagas insectiles durante el almacenamiento.",
+          "No producen ningún efecto una vez que el cultivo maduró."
+        ],
+        correct: 0,
+        detail: "Cultivo: competencia por luz/agua/nutrientes y hospederas de plagas. Cosecha: empaste de máquinas. Poscosecha: mayor humedad (calentamiento/hongos) y castigo por cuerpos extraños/tóxicos."
       },
       {
-        id: "mani",
-        tag: "Tema N.º 12",
-        title: "Tema N.º 12: Maní",
-        items: [
-          {
-            id: "mn1",
-            q: "1. ¿Qué posición ocupa Argentina como exportador de maní confitero a nivel mundial y hacia dónde se exporta principalmente?",
-            aHtml: `
-              <p>Ocupa el <strong>1.º lugar mundial</strong> como exportador de maní (con fuerte peso del confitero y valor agregado). Se exporta principalmente a la <strong>Unión Europea</strong> (pauta de examen), además de otros mercados según campaña.</p>
-            `
-          },
-          {
-            id: "mn2",
-            q: "2. ¿Cuál es la principal provincia productora de maní y por qué se caracteriza la región?",
-            aHtml: `
-              <p><strong>Córdoba</strong> (con influencia en el sur/centro-sur del área pampeana). Se caracteriza por suelos francos/franco-arenosos (facilitan el arrancado y la limpieza sin exceso de tierra), rotación con soja/maíz y un complejo agroindustrial concentrado.</p>
-            `
-          },
-          {
-            id: "mn3",
-            q: "3. ¿Por qué el daño por helada es de los que más deteriora la calidad de la cosecha?",
-            aHtml: `
-              <p>Provoca aborto de vainas, semillas vanas/chuzas, arrugamiento y manchas; reduce el calibre confitero y eleva el riesgo de defectos internos y pérdida de poder germinativo.</p>
-            `
-          },
-          {
-            id: "mn4",
-            q: "4. ¿Por qué las lluvias son tan perjudiciales hacia el final del período de cosecha?",
-            aHtml: `
-              <p>Favorecen la germinación en vaina/caja, el manchado de tegumento, desprendimiento de vainas (pérdidas en arrancado) y ataque de hongos (riesgo de <strong>aflatoxinas / <em>Aspergillus</em></strong>), además de dificultar secado y trilla.</p>
-            `
-          },
-          {
-            id: "mn5",
-            q: "5. ¿Cómo reconocerías el momento adecuado para realizar la cosecha?",
-            aHtml: `
-              <p>Por la <strong>madurez fisiológica</strong> del lote: porcentaje de vainas maduras con cara interna oscura/marronácea al abrirlas y tegumento rosado/definido, junto con humedad manejable y pronóstico seco.</p>
-            `
-          }
-        ]
+        id: 8,
+        topic: "Malezas",
+        q: "¿Cuáles son las características más comunes que identifican a las malezas?",
+        options: [
+          "Semillas sin latencia que mueren a los 10 días y baja producción de semillas.",
+          "Dificultad de eliminación, larga vida y latencia de semillas, rápido crecimiento vegetativo, producción alta/continua de semillas y gran capacidad de dispersión.",
+          "Crecimiento extremadamente lento y dependencia total de fertilización.",
+          "Incapacidad para dispersarse fuera del lote donde nacieron."
+        ],
+        correct: 1,
+        detail: "Identidad de malezas: difícil erradicación, alta latencia/longevidad de semillas, rápido crecimiento, producción masiva de semillas y dispersión eficiente."
       },
       {
-        id: "soja",
-        tag: "Tema N.º 13",
-        title: "Tema N.º 13: Soja",
-        items: [
-          {
-            id: "s1",
-            q: "1. ¿Qué es la soja RR? ¿Qué tolera y cuáles son las ventajas?",
-            aHtml: `
-              <p>Evento transgénico <strong>Roundup Ready</strong>, resistente al herbicida <strong>glifosato</strong>. Ventajas: control amplio de malezas post-emergentes, simplicidad de manejo y menor competencia inicial.</p>
-            `
-          },
-          {
-            id: "s2",
-            q: "2. ¿Qué es la Soja Intacta RR2 Pro y cuáles son sus beneficios? ¿En qué supera a la Soja RR tradicional?",
-            aHtml: `
-              <p>Evento biotecnológico apilado que combina tolerancia a <strong>glifosato</strong> con protección contra lepidópteros (proteína <strong>Bt</strong>) y mayor potencial de rendimiento. Supera a la RR tradicional en el control integrado de orugas defoliadoras/vaineras (menos aplicaciones insecticidas) y mayor rendimiento/estabilidad.</p>
-            `
-          },
-          {
-            id: "s3",
-            q: "3. ¿Qué perjuicios origina el ataque de esclerotinia al cultivo?",
-            aHtml: `
-              <p>Produce podredumbre del tallo y ramas, vuelco, maduración anticipada, granos chuzos/livianos, caída de rinde y contaminación con <strong>esclerocios</strong> (cuerpos de resistencia que complican la limpieza y perpetúan el inóculo).</p>
-            `
-          },
-          {
-            id: "s4",
-            q: "4. ¿En qué consiste la inoculación de la semilla de soja? ¿Cómo se lleva a cabo y qué beneficios se obtienen? Definí rizobios y nódulos.",
-            aHtml: `
-              <ul>
-                <li><strong>Inoculación:</strong> Aplicación de bacterias fijadoras en la semilla (o surco) para lograr fijación biológica de nitrógeno (FBN), reduciendo costos de fertilización nitrogenada.</li>
-                <li><strong>Práctica:</strong> Tratamiento cuidadoso (a la sombra, con curasemillas/protectores compatibles y siembra rápida) para mantener viva la bacteria.</li>
-                <li><strong>Rizobios:</strong> Bacterias del suelo (ej. <em>Bradyrhizobium</em>) que infectan los pelos radicales.</li>
-                <li><strong>Nódulos:</strong> Estructuras en las raíces donde viven los rizobios y fijan N₂ atmosférico en formas asimilables.</li>
-              </ul>
-            `
-          },
-          {
-            id: "s5",
-            q: "5. Definí grano verde en soja. Clasificá causas y explicá perjuicios en almacenamiento e industrialización.",
-            aHtml: `
-              <ul>
-                <li><strong>Definición:</strong> Grano con coloración verdosa manifiesta por retención de clorofila / inmadurez fisiológica.</li>
-                <li><strong>Causas:</strong> Fisiológicas/ambientales (golpe de calor, sequía en llenado, heladas tempranas), sanitarias (chinches, enfermedades de fin de ciclo) o de manejo (cosecha anticipada, desecantes mal aplicados).</li>
-                <li><strong>Perjuicios en almacenamiento:</strong> Mayor inestabilidad y riesgo de deterioro/calentamiento.</li>
-                <li><strong>Perjuicios en industrialización:</strong> Menor calidad de aceite (color verdoso difícil de blanquear, mayor costo de refinación) y castigo comercial/grado.</li>
-              </ul>
-            `
-          }
-        ]
+        id: 9,
+        topic: "Malezas",
+        q: "¿Cuál de los siguientes pares agrupa correctamente 3 malezas invernales y 3 estivales?",
+        options: [
+          "Invernales: Cardo asnal, Nabo, Mostacilla | Estivales: Yuyo colorado, Amor seco, Bejuco.",
+          "Invernales: Yuyo colorado, Amor seco, Bejuco | Estivales: Cardo asnal, Nabo, Mostacilla.",
+          "Invernales: Soja, Maíz, Sorgo | Estivales: Trigo, Cebada, Avena.",
+          "Todas las malezas tienen exclusivamente ciclo invernal."
+        ],
+        correct: 0,
+        detail: "Invernales: Cardo asnal, Nabo, Mostacilla. Estivales (verano): Yuyo colorado, Amor seco, Bejuco."
+      },
+
+      // TEMA 8: GIRASOL
+      {
+        id: 10,
+        topic: "Girasol",
+        q: "¿Qué abarca el Complejo Oleaginoso argentino y por qué se destaca a nivel mundial?",
+        options: [
+          "Solo la venta de semilla sin procesar para consumo forrajero local.",
+          "La producción, industrialización y comercialización de oleaginosas; es el principal bloque exportador nacional, con alta tecnología y liderazgo mundial en aceites y pellets de girasol.",
+          "Exclusivamente la importación de aceites refinados desde Europa.",
+          "La producción artesanal de harinas panaderas en el norte argentino."
+        ],
+        correct: 1,
+        detail: "Complejo Oleaginoso: principal bloque exportador nacional, industria de alta complejidad y mayor exportador mundial de aceites y pellets de girasol."
       },
       {
-        id: "inase",
-        tag: "Tema N.º 14",
-        title: "Tema N.º 14: Ley de Semillas",
-        items: [
-          {
-            id: "l1",
-            q: "1. ¿Cuál es la diferencia entre grano y semilla?",
-            aHtml: `
-              <ul>
-                <li><strong>Grano:</strong> Destino comercial/industrial (molienda, exportación, consumo); se evalúa por estándar de calidad física y comercial.</li>
-                <li><strong>Semilla:</strong> Destino reproductivo/siembra; exige identidad varietal, pureza física/genética y poder germinativo fiscalizado.</li>
-              </ul>
-            `
-          },
-          {
-            id: "l2",
-            q: "2. Definí Semilla y Creación Fitogenética (Ley 20.247).",
-            aHtml: `
-              <ul>
-                <li><strong>Semilla:</strong> Todo órgano vegetal (simiente, tubérculo, estaca, etc.) destinado a la propagación de una especie.</li>
-                <li><strong>Creación fitogenética:</strong> Variedad o cultivar obtenido por mejoramiento/selección con caracteres distintivos, homogéneos y estables, susceptible de protección registral.</li>
-              </ul>
-            `
-          },
-          {
-            id: "l3",
-            q: "3. ¿Qué es el INASE y cuáles son sus tres objetivos básicos?",
-            aHtml: `
-              <p>Es el organismo nacional de aplicación en materia de semillas. Sus tres objetivos básicos:</p>
-              <ol>
-                <li>Promover una producción y comercialización eficiente de semillas.</li>
-                <li>Asegurar al productor identidad y calidad de la simiente.</li>
-                <li>Proteger la propiedad de las creaciones fitogenéticas.</li>
-              </ol>
-            `
-          }
-        ]
+        id: 11,
+        topic: "Girasol",
+        q: "¿Cuáles son los requerimientos del girasol respecto a suelo, temperatura y agua?",
+        options: [
+          "Suelos superficiales encharcados y temperaturas bajo cero en floración.",
+          "Suelos profundos y bien drenados (sin capas compactadas para su raíz pivotante), temperatura óptima 17–30 °C y agua crítica desde formación del capítulo hasta llenado.",
+          "Suelos arcillosos compactados y ausencia total de agua en floración.",
+          "Temperatura óptima entre 2 °C y 8 °C durante todo su ciclo."
+        ],
+        correct: 1,
+        detail: "Girasol: suelos profundos/drenados (raíz pivotante), óptimo térmico 17–30 °C y etapa crítica hídrica en floración y llenado (define rinde y aceite)."
+      },
+      {
+        id: 12,
+        topic: "Girasol",
+        q: "¿Qué hongo causa la Podredumbre de tallo y capítulo en girasol, qué son los esclerocios y qué perjuicios provoca?",
+        options: [
+          "Sclerotinia sclerotiorum; los esclerocios son estructuras de resistencia duras, negras por fuera y blancas por dentro (similares a excremento de roedor); destruyen capítulos, suman cuerpos extraños y elevan la acidez de la materia grasa.",
+          "Bacillus thuringiensis; mejora el contenido de aceite y baja la acidez.",
+          "Fusarium graminearum; produce esporas amarillas sin resistencia en el suelo.",
+          "Bradyrhizobium; fija nitrógeno en el capítulo floral."
+        ],
+        correct: 0,
+        detail: "Hongo: Sclerotinia sclerotiorum. Esclerocios: masas compactas de micelio negras por fuera y blancas por dentro que sobreviven años. Perjuicios: caída de rinde, cuerpos extraños y acidez del aceite."
+      },
+
+      // TEMA 9: POROTO
+      {
+        id: 13,
+        topic: "Poroto",
+        q: "¿Cuál es el origen del poroto y cuáles son sus principales características nutricionales y agronómicas?",
+        options: [
+          "Originario de Europa Central; es un cereal rico en gluten y alto en sodio.",
+          "Originario de América (restos de ~9.000 años en Huachichocana, Argentina, y ~8.000 en Perú); leguminosa fijadora de nitrógeno rica en proteínas, vitaminas B, hierro, calcio, potasio, fósforo y baja en sodio.",
+          "Originario de Oceanía; se cultiva únicamente para extracción de biodiésel.",
+          "No produce vainas ni fija nitrógeno atmosférico."
+        ],
+        correct: 1,
+        detail: "Poroto: leguminosa anual americana (Huachichocana ~9.000 años), fija N atmosférico, alto en proteínas, complejo B, Fe, Ca, K, P y bajo en sodio."
+      },
+      {
+        id: 14,
+        topic: "Poroto",
+        q: "¿Cuál es la principal característica comercial del mercado del poroto en Argentina?",
+        options: [
+          "Cuenta con precios de pizarra diarios altamente transparentes y consumo interno masivo.",
+          "Falta de transparencia (sin precios de pizarra ni referencia confiables), escasa asociación entre productores, deficiencias comerciales (casi 100% exportación) y carencias en tipificación de calidad.",
+          "Es regulado exclusivamente por la industria cervecera bonaerense.",
+          "Tiene el mayor consumo per cápita del mundo dentro del mercado interno argentino."
+        ],
+        correct: 1,
+        detail: "Mercado argentino del poroto: sin precios de pizarra, baja asociatividad, casi todo exportación (bajo consumo interno) y deficiencias técnicas en tipificación."
+      },
+      {
+        id: 15,
+        topic: "Poroto",
+        q: "¿Con qué otros nombres se conoce al poroto según el país o región?",
+        options: [
+          "Cebada, centeno o triticale.",
+          "Judías, habas, habichuelas o frijoles.",
+          "Colza, nabo o camelina.",
+          "Pisingallo, flint o dentado."
+        ],
+        correct: 1,
+        detail: "Otros nombres regionales del poroto: judías, habas, habichuelas o frijoles."
+      },
+
+      // TEMA 10: COLZA
+      {
+        id: 16,
+        topic: "Colza",
+        q: "¿Qué significa que una colza o canola sea 'doble-cero' ('00')?",
+        options: [
+          "Que tiene 0% de proteínas y 0% de aceite en el grano.",
+          "Variedades mejoradas con bajo contenido de ácido erúcico (en el aceite) y bajo contenido de glucosinolatos (en la harina), evitando trastornos nutricionales y sabores/olores indeseables.",
+          "Que no necesita agua ni luz para germinar.",
+          "Que se cosecha dos veces al año sin fertilización."
+        ],
+        correct: 1,
+        detail: "Canola / colza '00': bajo ácido erúcico en aceite + bajos glucosinolatos en harina, apta para consumo humano y raciones animales."
+      },
+      {
+        id: 17,
+        topic: "Colza",
+        q: "¿Qué propiedades destacan al aceite y a la harina de colza/canola?",
+        options: [
+          "Aceite con ~7% de grasas saturadas y alto Omega 9 (baja colesterol LDL y mantiene HDL), Omega 3 y 6; harina proteica (comparable a la de soja) con bajos glucosinolatos para nutrición animal.",
+          "Aceite con 80% de grasas saturadas y harina tóxica no apta para ganado.",
+          "Aceite exclusivo para motores diésel pesados sin refinación.",
+          "Harina sin aporte proteico usada solo como combustible sólido."
+        ],
+        correct: 0,
+        detail: "Aceite canola: ~7% grasas saturadas, rico en Omega 9, 3 y 6. Harina: alto valor proteico comparable a soja y bajos glucosinolatos."
+      },
+      {
+        id: 18,
+        topic: "Colza",
+        q: "¿Cuáles son las 4 áreas que explican por qué la colza no se ha difundido masivamente en Argentina?",
+        options: [
+          "1) Falta de info de manejo/fertilización, 2) Dificultades de cosecha/poscosecha por semilla esférica minúscula, 3) Escaso asesoramiento en acopio/comercialización, y 4) Baja productividad y precios poco competitivos frente al trigo.",
+          "Prohibición legal de exportación, exceso de demanda interna, semillas gigantes y exceso de precio.",
+          "Falta de puertos en Santa Fe, exceso de lluvias en invierno y ausencia de maquinarias.",
+          "Solo se puede sembrar en suelos rocosos de montaña."
+        ],
+        correct: 0,
+        detail: "Las 4 limitantes en Argentina: 1) Manejo/info, 2) Cosecha/poscosecha (semilla chica esférica), 3) Acopio/comercialización y 4) Rentabilidad frente al trigo."
+      },
+
+      // TEMA 11: BIOCOMBUSTIBLES
+      {
+        id: 19,
+        topic: "Biocombustibles",
+        q: "¿Qué son los biocombustibles y por qué hay gran interés actual por desarrollarlos?",
+        options: [
+          "Combustibles fósiles extraídos a gran profundidad sin impacto agrícola.",
+          "Combustibles sólidos, líquidos o gaseosos producidos a partir de biomasa; interesan por agotamiento/volatilidad del petróleo, seguridad energética, menor contaminación y agregado de valor agropecuario local.",
+          "Derivados plásticos no biodegradables que reemplazan al agua.",
+          "Gases sintéticos que aumentan las emisiones de azufre."
+        ],
+        correct: 1,
+        detail: "Biocombustibles: derivados de biomasa vegetal o animal. Impulsados por seguridad energética, menor impacto ambiental y agregado de valor (ej. complejo sojero en Santa Fe)."
+      },
+      {
+        id: 20,
+        topic: "Biocombustibles",
+        q: "¿Por qué se afirma que los biocombustibles tienen impacto neutro en el CO₂ atmosférico?",
+        options: [
+          "Porque al quemarse no liberan ningún tipo de gas.",
+          "Porque forman un ciclo cerrado del carbono: el CO₂ emitido en la combustión es el mismo que las plantas absorbieron previamente por fotosíntesis, sin incorporar carbono fósil nuevo.",
+          "Porque se producen a partir de petróleo reciclado hace millones de años.",
+          "Porque destruyen el dióxido de carbono existente en la estratósfera."
+        ],
+        correct: 1,
+        detail: "Ciclo cerrado: biomasa reciente absorbe CO₂ por fotosíntesis y lo devuelve al quemarse, a diferencia de los fósiles que liberan carbono atrapado hace millones de años."
+      },
+      {
+        id: 21,
+        topic: "Biocombustibles",
+        q: "¿Qué clases de biocombustibles existen, cómo se obtienen y a qué combustible fósil reemplazan?",
+        options: [
+          "Biodiésel (aceites/grasas por transesterificación -> gasoil), Bioetanol (azúcares/almidones por fermentación -> nafta) y Biogás (residuos orgánicos por digestión anaeróbica -> gas natural).",
+          "Biodiésel (fermentación de caña -> nafta) y Bioetanol (aceite de soja -> gas natural).",
+          "Biogás (transesterificación de girasol -> querosén de aviación).",
+          "Todos se obtienen exclusivamente por destilación de carbón mineral."
+        ],
+        correct: 0,
+        detail: "Biodiésel -> aceites (soja en Gran Rosario) por transesterificación, reemplaza gasoil. Bioetanol -> caña/maíz por fermentación, reemplaza nafta. Biogás -> digestión anaeróbica, reemplaza gas natural."
+      },
+      {
+        id: 22,
+        topic: "Biocombustibles",
+        q: "¿Qué factores impulsan el crecimiento a corto plazo y las ventajas operativas de los biocombustibles?",
+        options: [
+          "Obligación de cambiar todos los motores actuales y prohibición de mezclas.",
+          "Marcos regulatorios con cortes obligatorios, tecnología madura, compromisos de descarbonización, biodegradabilidad y uso en corte sin modificar motores ni red de distribución.",
+          "Menor desarrollo agroindustrial y reducción del empleo regional.",
+          "Mayor toxicidad y aumento de emisiones de azufre."
+        ],
+        correct: 1,
+        detail: "Ventajas y crecimiento: renovables/biodegradables, menos GEI/azufre, compatibles en mezcla con motores actuales, leyes de corte obligatorio y tecnología madura."
+      },
+
+      // TEMA 12: MANÍ
+      {
+        id: 23,
+        topic: "Maní",
+        q: "¿Qué posición ocupa Argentina como exportador mundial de maní y cuál es su principal destino?",
+        options: [
+          "1.º lugar mundial como exportador de maní (con fuerte peso del confitero y valor agregado), exportando principalmente a la Unión Europea.",
+          "5.º puesto sudamericano, destinando el 95% al consumo interno.",
+          "1.º exportador mundial hacia Asia Central exclusivamente sin procesar.",
+          "Argentina no exporta maní confitero."
+        ],
+        correct: 0,
+        detail: "Argentina es 1.º exportador mundial de maní (destacando el maní confitero) y su principal destino es la Unión Europea."
+      },
+      {
+        id: 24,
+        topic: "Maní",
+        q: "¿Cuál es la principal provincia productora de maní en Argentina y qué suelos la caracterizan?",
+        options: [
+          "Corrientes, caracterizada por suelos arcillosos inundables.",
+          "Córdoba, caracterizada por suelos francos a franco-arenosos que facilitan el arrancado y limpieza sin exceso de tierra adherida.",
+          "Misiones, con suelos lateríticos pedregosos.",
+          "Salta, exclusivamente en zonas de alta montaña."
+        ],
+        correct: 1,
+        detail: "Córdoba concentra la producción y la agroindustria manisera gracias a suelos francos/franco-arenosos ideales para el arrancado."
+      },
+      {
+        id: 25,
+        topic: "Maní",
+        q: "¿Qué daños provocan las heladas y las lluvias al final de la cosecha de maní?",
+        options: [
+          "Las heladas abortan vainas, dejan semillas vanas/manchadas y bajan calibre/germinación; las lluvias finales causan germinación en vaina, desprendimiento y hongos Aspergillus (riesgo de aflatoxinas).",
+          "Las heladas mejoran el calibre confitero y las lluvias facilitan el arrancado limpio.",
+          "Ningún factor climático afecta la calidad del maní una vez formada la vaina.",
+          "Las lluvias eliminan por completo el riesgo de hongos en el suelo."
+        ],
+        correct: 0,
+        detail: "Helada: aborto, semillas vanas/arrugadas, pérdida de calibre y PG. Lluvias finales: germinación en caja, manchado, pérdida de vainas y hongos (aflatoxinas)."
+      },
+      {
+        id: 26,
+        topic: "Maní",
+        q: "¿Cómo se reconoce el momento adecuado para cosechar (arrancar) el maní?",
+        options: [
+          "Cuando todas las vainas están verdes y el tegumento es blanco.",
+          "Por madurez fisiológica: alto porcentaje de vainas con cara interna oscura/marronácea al abrirlas, tegumento rosado definido, humedad manejable y pronóstico seco.",
+          "Inmediatamente después de una lluvia intensa de otoño.",
+          "A los 30 días de la siembra antes de la floración."
+        ],
+        correct: 1,
+        detail: "Momento óptimo: cara interna de la vaina oscura/marronácea, tegumento rosado definido y ventana climática seca."
+      },
+
+      // TEMA 13: SOJA
+      {
+        id: 27,
+        topic: "Soja",
+        q: "¿En qué supera la Soja Intacta RR2 Pro a la Soja RR tradicional?",
+        options: [
+          "La RR2 Pro tolera únicamente insecticidas y perdió la tolerancia a glifosato.",
+          "Combina tolerancia a glifosato con protección contra lepidópteros (proteína Bt) y mayor potencial de rendimiento, reduciendo aplicaciones insecticidas.",
+          "La RR tradicional tiene proteína Bt y la Intacta no.",
+          "No existe diferencia biotecnológica ni productiva entre ambas."
+        ],
+        correct: 1,
+        detail: "Soja RR: tolera glifosato. Intacta RR2 Pro: apila tolerancia a glifosato + Bt contra orugas defoliadoras/vaineras + mayor potencial de rinde."
+      },
+      {
+        id: 28,
+        topic: "Soja",
+        q: "¿Qué perjuicios origina Sclerotinia en soja y en qué consiste la inoculación con rizobios?",
+        options: [
+          "Sclerotinia pudre tallos/ramas, provoca vuelco, granos chuzos y contaminación con esclerocios; la inoculación aplica bacterias (Bradyrhizobium) a la semilla para formar nódulos radiculares que fijan N₂ atmosférico.",
+          "Sclerotinia fija nitrógeno en las hojas y los rizobios son hongos que pudren la raíz.",
+          "La inoculación se realiza al sol con calor extremo para secar las bacterias antes de sembrar.",
+          "Los nódulos son cuerpos de resistencia del hongo Sclerotinia."
+        ],
+        correct: 0,
+        detail: "Sclerotinia: podredumbre húmeda, vuelco y esclerocios. Inoculación: aplicación cuidadosa a la sombra de rizobios (Bradyrhizobium) que forman nódulos para FBN."
+      },
+      {
+        id: 29,
+        topic: "Soja",
+        q: "¿Qué es el 'grano verde' en soja, qué lo causa y qué perjuicios provoca en almacenaje e industria?",
+        options: [
+          "Grano con retención de clorofila por inmadurez (golpe de calor, sequía, heladas, chinches o cosecha/desecado anticipado); en silo es inestable/calienta y en industria da aceite verdoso costoso de blanquear con castigo comercial.",
+          "Variedad orgánica de mayor precio que produce aceite verde gourmet sin costo de refinado.",
+          "Defecto causado únicamente por exceso de inoculante bacteriano.",
+          "Grano maduro óptimo que mejora la estabilidad en almacenamiento."
+        ],
+        correct: 0,
+        detail: "Grano verde: clorofila retenida por corte de llenado (clima, chinches o manejo). Perjuicios: calentamiento en silo, aceite difícil de blanquear y rebaja comercial."
+      },
+
+      // TEMA 14: LEY DE SEMILLAS
+      {
+        id: 30,
+        topic: "Ley de Semillas",
+        q: "Según la Ley 20.247, ¿cómo se definen 'Semilla' y 'Creación Fitogenética'?",
+        options: [
+          "Semilla: todo órgano vegetal (simiente, tubérculo, estaca, etc.) destinado a propagación | Creación fitogenética: variedad/cultivar obtenido con caracteres distintivos, homogéneos y estables, susceptible de protección registral.",
+          "Semilla: solo granos destinados a exportación | Creación fitogenética: cualquier maleza silvestre del lote.",
+          "Ambos términos refieren únicamente a fertilizantes químicos registrados.",
+          "Semilla es exclusivamente el fruto de oleaginosas sin poder germinativo."
+        ],
+        correct: 0,
+        detail: "Ley 20.247: Semilla = todo órgano vegetal destinado a propagación. Creación fitogenética = cultivar distintivo, homogéneo y estable registrable."
+      },
+      {
+        id: 31,
+        topic: "Ley de Semillas",
+        q: "¿Qué es el INASE y cuáles son sus tres objetivos básicos?",
+        options: [
+          "Instituto Nacional de Semillas; 1) Promover eficiente producción y comercialización de semillas, 2) Asegurar al productor identidad y calidad de la simiente, y 3) Proteger la propiedad de las creaciones fitogenéticas.",
+          "Instituto Nacional de Silos; se encarga exclusivamente de fijar el precio del pan.",
+          "Organismo privado que prohíbe el registro de nuevas variedades vegetales.",
+          "Entidad dedicada únicamente al control aduanero de combustibles fósiles."
+        ],
+        correct: 0,
+        detail: "INASE (autoridad de aplicación Ley 20.247): 1) Producción/comercialización eficiente, 2) Identidad y calidad para el productor, 3) Protección de propiedad intelectual fitogenética."
+      },
+
+      // TRAMPA / COMPARACIÓN
+      {
+        id: 32,
+        topic: "Trampa / Comparación",
+        q: "Pregunta trampa: ¿Cuál es la diferencia clave entre 'grano con carbón hediondo' y 'punta negra' en trigo?",
+        options: [
+          "El carbón hediondo reemplaza todo el interior del grano por esporas negras con olor fétido; la punta negra es solo un oscurecimiento superficial en el extremo del germen.",
+          "La punta negra tiene olor fétido a pescado y el carbón hediondo no afecta el interior del grano.",
+          "Ambos son causados por heladas tardías durante el llenado.",
+          "Ninguno de los dos genera descuentos ni problemas en la molienda."
+        ],
+        correct: 0,
+        detail: "Trampa clásica de recibo: Carbón (Tilletia) = bolsa de esporas fétidas interna (rechazo/castigo severo). Punta negra = mancha oscura superficial en germen."
+      },
+      {
+        id: 33,
+        topic: "Trampa / Comparación",
+        q: "Pregunta trampa: ¿Qué hongo produce esclerocios tanto en girasol (podredumbre de capítulo) como en soja (podredumbre de tallo)?",
+        options: [
+          "Fusarium graminearum.",
+          "Sclerotinia sclerotiorum.",
+          "Tilletia caries.",
+          "Bradyrhizobium japonicum."
+        ],
+        correct: 1,
+        detail: "Sclerotinia sclerotiorum ataca tanto a girasol como a soja dejando esclerocios (negros por fuera, blancos por dentro) que contaminan la muestra y persisten en el suelo."
       }
     ];
 
-    const visibilityState = {};
-    const studiedState = {};
+    const TOPICS = [
+      "Todas",
+      "Trampa / Comparación",
+      "A repasar",
+      "Trigo",
+      "Malezas",
+      "Girasol",
+      "Poroto",
+      "Colza",
+      "Biocombustibles",
+      "Maní",
+      "Soja",
+      "Ley de Semillas"
+    ];
 
-    function initStates() {
-      const select = document.getElementById("topicFilter");
-      let total = 0;
-      TOPICS.forEach((t) => {
-        const opt = document.createElement("option");
-        opt.value = t.id;
-        opt.textContent = t.title;
-        select.appendChild(opt);
+    let mode = "practice";
+    let activeTopic = "Todas";
+    let searchTerm = "";
+    let currentIdx = 0;
+    let items = [...QUESTIONS];
+    let answers = {};
+    let flashOpen = {};
+    let examSubmitted = false;
+    let reviewSet = new Set(JSON.parse(localStorage.getItem("pg_tp2_review") || "[]"));
 
-        t.items.forEach((item) => {
-          total++;
-          visibilityState[item.id] = true;
-          studiedState[item.id] = false;
-        });
+    function saveReview() {
+      localStorage.setItem("pg_tp2_review", JSON.stringify([...reviewSet]));
+    }
+
+    function getFiltered() {
+      const q = searchTerm.trim().toLowerCase();
+      return items.filter(item => {
+        const matchTopic =
+          activeTopic === "Todas" ? true :
+          activeTopic === "A repasar" ? reviewSet.has(item.id) :
+          item.topic === activeTopic;
+        const matchText = !q ||
+          item.q.toLowerCase().includes(q) ||
+          item.detail.toLowerCase().includes(q) ||
+          item.options.some(o => o.toLowerCase().includes(q));
+        return matchTopic && matchText;
       });
-      document.getElementById("totalCount").textContent = total;
-      updateStudiedCount();
     }
 
-    function updateStudiedCount() {
-      const count = Object.values(studiedState).filter(Boolean).length;
-      document.getElementById("studiedCount").textContent = count;
-    }
+    function renderChips() {
+      const wrap = document.getElementById("chipsContainer");
+      wrap.innerHTML = TOPICS.map(t => {
+        let count = 0;
+        if (t === "Todas") count = QUESTIONS.length;
+        else if (t === "A repasar") count = reviewSet.size;
+        else count = QUESTIONS.filter(x => x.topic === t).length;
 
-    function toggleAnswer(id) {
-      visibilityState[id] = !visibilityState[id];
-      renderContent();
-    }
+        const isActive = activeTopic === t;
+        const cls = isActive ? (t === "A repasar" ? "chip review-active" : "chip active") : "chip";
+        return `<button class="${cls}" data-topic="${t}">${t} (${count})</button>`;
+      }).join("");
 
-    function setAllAnswers(show) {
-      Object.keys(visibilityState).forEach((k) => {
-        visibilityState[k] = show;
+      wrap.querySelectorAll(".chip").forEach(btn => {
+        btn.onclick = () => {
+          activeTopic = btn.dataset.topic;
+          currentIdx = 0;
+          renderAll();
+        };
       });
-      renderContent();
     }
 
-    function toggleStudied(id) {
-      studiedState[id] = !studiedState[id];
-      updateStudiedCount();
-      renderContent();
+    function updateStatus(filtered) {
+      const statusSec = document.getElementById("statusSection");
+      if (mode === "exam") {
+        statusSec.style.display = "none";
+        return;
+      }
+      statusSec.style.display = "block";
+      const total = filtered.length;
+      const safeIdx = total ? Math.min(currentIdx, total - 1) : 0;
+      const currentItem = filtered[safeIdx];
+
+      const answeredIds = Object.keys(answers).map(Number);
+      const hits = answeredIds.filter(id => {
+        const qObj = items.find(x => x.id === id);
+        return qObj && answers[id] === qObj.correct;
+      }).length;
+
+      document.getElementById("counterText").textContent = total
+        ? `Pregunta ${safeIdx + 1} de ${total} (ID #${currentItem.id})`
+        : "Sin resultados";
+      document.getElementById("scoreText").textContent = `Aciertos en práctica: ${hits} / ${answeredIds.length}`;
+      document.getElementById("progressFill").style.width = total
+        ? `${Math.round(((safeIdx + 1) / total) * 100)}%`
+        : "0%";
     }
 
-    function renderContent() {
-      const query = document.getElementById("searchInput").value.trim().toLowerCase();
-      const topicId = document.getElementById("topicFilter").value;
-      const container = document.getElementById("contentContainer");
-      container.innerHTML = "";
+    function toggleReview(id) {
+      if (reviewSet.has(id)) reviewSet.delete(id);
+      else reviewSet.add(id);
+      saveReview();
+      renderAll();
+    }
 
-      let renderedItems = 0;
+    function renderMain(filtered) {
+      const main = document.getElementById("mainContent");
+      if (!filtered.length && mode !== "exam") {
+        main.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">No hay preguntas que coincidan con este filtro.</div>`;
+        return;
+      }
 
-      TOPICS.forEach((topic) => {
-        if (topicId !== "ALL" && topic.id !== topicId) return;
+      if (currentIdx >= filtered.length) currentIdx = Math.max(0, filtered.length - 1);
 
-        const matchingItems = topic.items.filter((item) => {
-          if (!query) return true;
-          const plainAnswer = item.aHtml.replace(/<[^>]+>/g, " ").toLowerCase();
-          return (
-            item.q.toLowerCase().includes(query) ||
-            plainAnswer.includes(query) ||
-            topic.title.toLowerCase().includes(query)
-          );
-        });
-
-        if (matchingItems.length === 0) return;
-        renderedItems += matchingItems.length;
-
-        const secEl = document.createElement("section");
-        secEl.className = "topic-section";
-
-        secEl.innerHTML = `
-          <h2 class="topic-header">
-            <span class="topic-pill">${topic.tag}</span>
-            <span>${topic.title}</span>
-          </h2>
-        `;
-
-        matchingItems.forEach((item) => {
-          const isVisible = visibilityState[item.id];
-          const isStudied = studiedState[item.id];
-
-          const card = document.createElement("article");
-          card.className = `qa-card ${isStudied ? "studied" : ""}`;
-          card.innerHTML = `
-            <div class="qa-top">
-              <p class="question">${item.q}</p>
-              <div class="qa-actions">
-                <button type="button" class="btn-sm" onclick="toggleAnswer('${item.id}')">
-                  ${isVisible ? "Ocultar" : "Ver respuesta"}
-                </button>
-                <button type="button" class="btn-sm" onclick="toggleStudied('${item.id}')">
-                  ${isStudied ? "Repasada ✓" : "Marcar repasada"}
-                </button>
+      if (mode === "flash") {
+        const item = filtered[currentIdx];
+        const isOpen = !!flashOpen[item.id];
+        const isMarked = reviewSet.has(item.id);
+        main.innerHTML = `
+          <div class="card">
+            <div class="card-head">
+              <div class="badges">
+                <span class="id-pill">#${item.id}</span>
+                <span class="topic-pill">${item.topic}</span>
               </div>
+              <button class="repasar-btn ${isMarked ? "marked" : ""}" onclick="toggleReview(${item.id})">
+                ${isMarked ? "★ Marcada para repasar" : "☆ Marcar para repasar"}
+              </button>
             </div>
-            <div class="answer-box ${isVisible ? "" : "hidden"}">
-              ${item.aHtml}
+            <h2 class="q-title">${item.q}</h2>
+            <button class="nav-btn primary" onclick="flashOpen[${item.id}] = !flashOpen[${item.id}]; renderAll();">
+              ${isOpen ? "Ocultar respuesta" : "Mostrar respuesta"}
+            </button>
+            ${isOpen ? `<div class="flash-answer"><strong>Respuesta clave:</strong><br/>${item.detail}</div>` : ""}
+            <div class="nav-footer">
+              <button class="nav-btn" ${currentIdx === 0 ? "disabled" : ""} onclick="currentIdx--; renderAll();">← Anterior</button>
+              <button class="nav-btn primary" ${currentIdx >= filtered.length - 1 ? "disabled" : ""} onclick="currentIdx++; renderAll();">Siguiente →</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (mode === "practice") {
+        const item = filtered[currentIdx];
+        const chosen = answers[item.id];
+        const hasAnswered = chosen !== undefined;
+        const isMarked = reviewSet.has(item.id);
+        const letters = ["A", "B", "C", "D"];
+
+        main.innerHTML = `
+          <div class="card">
+            <div class="card-head">
+              <div class="badges">
+                <span class="id-pill">#${item.id}</span>
+                <span class="topic-pill">${item.topic}</span>
+              </div>
+              <button class="repasar-btn ${isMarked ? "marked" : ""}" onclick="toggleReview(${item.id})">
+                ${isMarked ? "★ En A repasar" : "☆ A repasar"}
+              </button>
+            </div>
+            <h2 class="q-title">${item.q}</h2>
+            <div class="options">
+              ${item.options.map((opt, idx) => {
+                let cls = "opt-btn";
+                if (hasAnswered) {
+                  if (idx === item.correct) cls += " correct";
+                  else if (idx === chosen) cls += " wrong";
+                }
+                return `
+                  <button class="${cls}" ${hasAnswered ? "disabled" : ""} onclick="selectPractice(${item.id}, ${idx})">
+                    <span class="opt-letter">${letters[idx]}</span>
+                    <span>${opt}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            ${hasAnswered ? `<div class="explain-box"><strong>Explicación:</strong> ${item.detail}</div>` : ""}
+            <div class="nav-footer">
+              <button class="nav-btn" ${currentIdx === 0 ? "disabled" : ""} onclick="currentIdx--; renderAll();">← Anterior</button>
+              <button class="nav-btn primary" ${currentIdx >= filtered.length - 1 ? "disabled" : ""} onclick="currentIdx++; renderAll();">Siguiente →</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // SIMULACRO EXAMEN
+      const letters = ["A", "B", "C", "D"];
+      const totalExam = items.length;
+      const answeredCount = items.filter(x => answers[x.id] !== undefined).length;
+      const correctCount = items.filter(x => answers[x.id] === x.correct).length;
+      const pct = Math.round((correctCount / totalExam) * 100);
+
+      main.innerHTML = `
+        <div class="exam-banner">
+          <span>Simulacro Completo (${totalExam} preguntas) · Respondidas: ${answeredCount}/${totalExam}</span>
+          <div style="display:flex;gap:8px;">
+            ${!examSubmitted
+              ? `<button class="nav-btn primary" onclick="examSubmitted = true; renderAll();">Finalizar y Corregir</button>`
+              : `<button class="nav-btn" onclick="answers = {}; examSubmitted = false; renderAll();">Reiniciar Simulacro</button>`
+            }
+          </div>
+        </div>
+        ${examSubmitted ? `
+          <div class="result-box">
+            <h2 style="margin:0 0 6px;color:var(--primary);">Resultado del Simulacro: ${correctCount} / ${totalExam} (${pct}%)</h2>
+            <p style="margin:0;color:var(--muted);font-weight:600;">${pct >= 70 ? "¡Aprobado! Muy buen dominio del TP N.º 2." : "Seguí repasando las preguntas marcadas en rojo."}</p>
+          </div>
+        ` : ""}
+        ${items.map((item, qIdx) => {
+          const chosen = answers[item.id];
+          return `
+            <div class="card">
+              <div class="card-head">
+                <div class="badges">
+                  <span class="id-pill">#${qIdx + 1}</span>
+                  <span class="topic-pill">${item.topic}</span>
+                </div>
+              </div>
+              <h3 class="q-title">${item.q}</h3>
+              <div class="options">
+                ${item.options.map((opt, idx) => {
+                  let cls = "opt-btn";
+                  if (!examSubmitted && chosen === idx) cls += " selected";
+                  if (examSubmitted) {
+                    if (idx === item.correct) cls += " correct";
+                    else if (idx === chosen) cls += " wrong";
+                  }
+                  return `
+                    <button class="${cls}" ${examSubmitted ? "disabled" : ""} onclick="answers[${item.id}] = ${idx}; renderAll();">
+                      <span class="opt-letter">${letters[idx]}</span>
+                      <span>${opt}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+              ${examSubmitted ? `<div class="explain-box"><strong>Fundamento:</strong> ${item.detail}</div>` : ""}
             </div>
           `;
-          secEl.appendChild(card);
-        });
-
-        container.appendChild(secEl);
-      });
-
-      if (renderedItems === 0) {
-        container.innerHTML = `<p class="empty-msg">No se encontraron preguntas con ese filtro o búsqueda.</p>`;
-      }
+        }).join("")}
+      `;
     }
 
-    initStates();
-    renderContent();
+    function selectPractice(id, idx) {
+      answers[id] = idx;
+      const item = items.find(x => x.id === id);
+      if (item && idx !== item.correct) {
+        reviewSet.add(id);
+        saveReview();
+      }
+      renderAll();
+    }
+
+    function shuffleQuestionsAndOptions() {
+      items = items.map(item => {
+        const correctText = item.options[item.correct];
+        const shuffledOpts = [...item.options];
+        for (let i = shuffledOpts.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffledOpts[i], shuffledOpts[j]] = [shuffledOpts[j], shuffledOpts[i]];
+        }
+        return {
+          ...item,
+          options: shuffledOpts,
+          correct: shuffledOpts.indexOf(correctText)
+        };
+      });
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      answers = {};
+      examSubmitted = false;
+      currentIdx = 0;
+      renderAll();
+    }
+
+    function renderAll() {
+      document.getElementById("filterPanel").style.display = mode === "exam" ? "none" : "block";
+      const filtered = getFiltered();
+      renderChips();
+      updateStatus(filtered);
+      renderMain(filtered);
+    }
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        currentIdx = 0;
+        renderAll();
+      };
+    });
+
+    document.getElementById("searchInput").oninput = (e) => {
+      searchTerm = e.target.value;
+      currentIdx = 0;
+      renderAll();
+    };
+
+    document.getElementById("shuffleBtn").onclick = shuffleQuestionsAndOptions;
+
+    document.getElementById("resetMarksBtn").onclick = () => {
+      answers = {};
+      flashOpen = {};
+      examSubmitted = false;
+      reviewSet.clear();
+      saveReview();
+      currentIdx = 0;
+      renderAll();
+    };
+
+    renderAll();
   </script>
 </body>
 </html>
